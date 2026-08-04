@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LeafScout - AI Plant Disease Scanner</title>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#060B08">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg-dark: #060B08;
+    --bg-gradient: radial-gradient(circle at 50% 0%, #11281B 0%, #060B08 75%);
+    --card-glass: rgba(16, 28, 20, 0.7);
+    --card-glass-solid: rgba(20, 34, 25, 0.95);
+    --border-glass: rgba(52, 86, 65, 0.4);
+    --border-glass-active: rgba(52, 211, 153, 0.6);
+    
+    --primary: #10B981;
+    --primary-light: #34D399;
+    --primary-glow: rgba(16, 185, 129, 0.25);
+    --primary-dark: #059669;
+    
+    --accent-amber: #F59E0B;
+    --accent-rose: #EF4444;
+    --accent-blue: #3B82F6;
+
+    --text-main: #ECFDF5;
+    --text-sub: #A7F3D0;
+    --text-muted: #6EE7B7;
+    --text-dim: #9CA3AF;
+
+    --radius-xl: 24px;
+    --radius-lg: 16px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg-dark);
+    background-image: var(--bg-gradient);
+    background-attachment: fixed;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: var(--text-main);
+    min-height: 100vh;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app-container {
+    max-width: 620px;
+    margin: 0 auto;
+    padding: 16px 16px 40px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* Header Bar */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    background: var(--card-glass);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-xl);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-md);
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 15px var(--primary-glow);
+  }
+
+  .brand-icon svg {
+    width: 22px;
+    height: 22px;
+    fill: #060B08;
+  }
+
+  .brand-title h1 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, #FFFFFF, var(--primary-light));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .brand-title p {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .status-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    border-radius: 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--primary-light);
+  }
+
+  .status-pulse {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--primary-light);
+    box-shadow: 0 0 8px var(--primary-light);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.85); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
+  /* Step Navigation Progress Indicator */
+  .step-progress-bar {
+    display: flex;
+    align-items: center;
+    background: rgba(10, 18, 13, 0.85);
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-lg);
+    padding: 8px 12px;
+    gap: 8px;
+  }
+
+  .step-node {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: var(--radius-md);
+    background: transparent;
+    transition: all 0.3s ease;
+  }
+
+  .step-node.active {
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+  }
+
+  .step-number {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text-dim);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+  }
+
+  .step-node.active .step-number {
+    background: var(--primary);
+    color: #060B08;
+    box-shadow: 0 0 10px var(--primary-glow);
+  }
+
+  .step-label {
+    font-family: 'Outfit', sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-dim);
+    transition: all 0.3s ease;
+  }
+
+  .step-node.active .step-label {
+    color: #FFFFFF;
+  }
+
+  .step-connector {
+    width: 16px;
+    height: 2px;
+    background: var(--border-glass);
+    border-radius: 1px;
+  }
+
+  /* Main Container Cards */
+  .page-view {
+    display: none;
+    flex-direction: column;
+    gap: 16px;
+    animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .page-view.active {
+    display: flex;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-container {
+    background: var(--card-glass);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-xl);
+    padding: 20px;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+  }
+
+  /* Input Section Specifics */
+  .hero-mini {
+    text-align: center;
+    margin-bottom: 16px;
+    padding: 12px 10px;
+    background: rgba(16, 185, 129, 0.04);
+    border: 1px solid rgba(16, 185, 129, 0.15);
+    border-radius: var(--radius-lg);
+  }
+
+  .hero-mini h2 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 19px;
+    font-weight: 700;
+    color: #FFFFFF;
+    margin-bottom: 4px;
+  }
+
+  .hero-mini p {
+    font-size: 12.5px;
+    color: var(--text-dim);
+  }
+
+  /* Tabs Switcher */
+  .tabs {
+    display: flex;
+    background: rgba(8, 14, 10, 0.9);
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-lg);
+    padding: 4px;
+    margin-bottom: 16px;
+    gap: 4px;
+  }
+
+  .tabbtn {
+    flex: 1;
+    padding: 11px;
+    border: none;
+    background: transparent;
+    border-radius: var(--radius-md);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all 0.25s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .tabbtn svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+  }
+
+  .tabbtn.active {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #060B08;
+    box-shadow: 0 4px 12px var(--primary-glow);
+  }
+
+  /* Upload & Camera Views */
+  #uploadBox, #cameraBox { display: none; }
+  #uploadBox.show, #cameraBox.show { display: block; }
+
+  .dropzone {
+    border: 2px dashed var(--border-glass);
+    border-radius: var(--radius-lg);
+    padding: 34px 20px;
+    text-align: center;
+    cursor: pointer;
+    background: rgba(12, 22, 16, 0.5);
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .dropzone:hover, .dropzone.dragover {
+    border-color: var(--primary-light);
+    background: rgba(16, 185, 129, 0.08);
+    transform: translateY(-2px);
+  }
+
+  .upload-icon-wrapper {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary-light);
+  }
+
+  .upload-icon-wrapper svg {
+    width: 26px;
+    height: 26px;
+    fill: currentColor;
+  }
+
+  .dropzone-title {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--text-main);
+  }
+
+  .dropzone-subtitle {
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  input[type=file] { display: none; }
+
+  .video-wrapper {
+    position: relative;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: #000;
+    border: 1px solid var(--border-glass);
+  }
+
+  video {
+    width: 100%;
+    display: block;
+    aspect-ratio: 4/3;
+    object-fit: cover;
+  }
+
+  .camrow {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  /* Image Preview Box on Input Page */
+  #inputPreviewContainer {
+    display: none;
+    margin-top: 16px;
+    background: rgba(8, 14, 10, 0.8);
+    border: 1px solid var(--border-glass-active);
+    border-radius: var(--radius-lg);
+    padding: 14px;
+  }
+
+  .preview-header-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .preview-title-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--primary-light);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-remove-img {
+    background: rgba(239, 68, 68, 0.15);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    color: #FCA5A5;
+    border-radius: var(--radius-sm);
+    padding: 4px 10px;
+    font-size: 11px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .preview-image-frame {
+    max-height: 260px;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    background: #000;
+  }
+
+  .preview-image-frame img {
+    max-width: 100%;
+    max-height: 260px;
+    object-fit: contain;
+  }
+
+  /* Action Buttons */
+  button.btn-primary {
+    width: 100%;
+    padding: 14px 20px;
+    margin-top: 16px;
+    border: none;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #060B08;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 800;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    box-shadow: 0 6px 20px var(--primary-glow);
+  }
+
+  button.btn-primary:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+  }
+
+  button.btn-primary:disabled {
+    background: rgba(25, 40, 31, 0.6);
+    color: #526357;
+    box-shadow: none;
+    cursor: not-allowed;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  button.btn-secondary {
+    flex: 1;
+    padding: 12px;
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-md);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-main);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  button.btn-secondary:hover:not(:disabled) {
+    background: rgba(16, 185, 129, 0.15);
+    border-color: var(--primary-light);
+  }
+
+  button.btn-secondary:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  /* Status Loading Bar */
+  #status {
+    display: none;
+    margin-top: 16px;
+    padding: 14px;
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    border-radius: var(--radius-md);
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    color: var(--accent-amber);
+  }
+
+  .loading-spinner {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(245, 158, 11, 0.3);
+    border-top-color: var(--accent-amber);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Output Page Specifics */
+  .nav-back-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .btn-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    border-radius: var(--radius-md);
+    color: var(--primary-light);
+    font-family: 'Outfit', sans-serif;
+    font-weight: 700;
+    font-size: 13.5px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+
+  .btn-back:hover {
+    background: rgba(16, 185, 129, 0.25);
+    transform: translateX(-2px);
+  }
+
+  .btn-back svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+  }
+
+  .output-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: rgba(16, 185, 129, 0.08);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    border-radius: var(--radius-lg);
+    margin-bottom: 16px;
+  }
+
+  .output-hero-title {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    color: #FFFFFF;
+  }
+
+  .output-hero-count {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 4px 10px;
+    background: var(--primary);
+    color: #060B08;
+    font-weight: 700;
+    border-radius: 12px;
+  }
+
+  /* Bounding Box AI Overlay Canvas Frame */
+  .ai-canvas-wrapper {
+    position: relative;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border: 1px solid var(--border-glass-active);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    background: #000;
+    margin-bottom: 20px;
+  }
+
+  .ai-canvas-wrapper img {
+    width: 100%;
+    display: block;
+    border-radius: var(--radius-lg);
+  }
+
+  .ai-canvas-wrapper canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  /* Results Section */
+  .result-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .result-card {
+    background: rgba(12, 22, 16, 0.9);
+    border: 1px solid var(--border-glass-active);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+  }
+
+  .result-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-glass);
+  }
+
+  .result-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--primary-light);
+  }
+
+  .conf-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    background: rgba(245, 158, 11, 0.15);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    color: var(--accent-amber);
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+
+  .conf-bar-track {
+    width: 100%;
+    height: 7px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .conf-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent-amber), var(--primary-light));
+    border-radius: 4px;
+    transition: width 0.6s ease;
+  }
+
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-dim);
+    margin: 16px 0 10px;
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .info-tile {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 11px 14px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: var(--radius-md);
+    font-size: 13.5px;
+  }
+
+  .info-tile span:first-child {
+    color: var(--text-dim);
+  }
+
+  .info-tile span:last-child {
+    font-weight: 600;
+    color: var(--text-main);
+    text-align: right;
+    max-width: 60%;
+  }
+
+  .steps-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .step-item {
+    display: flex;
+    gap: 12px;
+    padding: 11px 14px;
+    background: rgba(16, 185, 129, 0.06);
+    border: 1px solid rgba(16, 185, 129, 0.18);
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    align-items: flex-start;
+  }
+
+  .step-item-num {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #060B08;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+  }
+
+  .step-item-text {
+    color: var(--text-main);
+    line-height: 1.45;
+  }
+
+  .disclaimer-card {
+    background: rgba(245, 158, 11, 0.08);
+    border: 1px solid rgba(245, 158, 11, 0.25);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent-amber);
+    line-height: 1.5;
+  }
+
+  .no-result-card {
+    text-align: center;
+    padding: 30px 20px;
+    background: rgba(239, 68, 68, 0.08);
+    border: 1px solid rgba(239, 68, 68, 0.25);
+    border-radius: var(--radius-lg);
+    color: #FCA5A5;
+    font-size: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  footer {
+    text-align: center;
+    padding: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <!-- Top Navigation Header -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24">
+          <path d="M17,8C15,3 10,2 5,3C4,8 5,13 10,17C12,18.6 14,19.4 16,19.8C16.3,18.2 16.2,16.5 15.6,15C17.2,13.8 18.2,12.2 18.7,10.4C18.2,9.5 17.7,8.7 17,8M12,14C8.7,14 6,11.3 6,8C9.3,8 12,10.7 12,14Z"/>
+        </svg>
+      </div>
+      <div class="brand-title">
+        <h1>LeafScout</h1>
+        <p>AI Crop Health Scanner</p>
+      </div>
+    </div>
+    <div class="status-badge">
+      <span class="status-pulse"></span>
+      YOLOv8 Active
+    </div>
+  </header>
+
+  <!-- Step Wizard Progress Bar -->
+  <div class="step-progress-bar">
+    <div class="step-node active" id="nodeStep1">
+      <div class="step-number">1</div>
+      <div class="step-label">Select & Scan Leaf</div>
+    </div>
+    <div class="step-connector"></div>
+    <div class="step-node" id="nodeStep2">
+      <div class="step-number">2</div>
+      <div class="step-label">AI Diagnosis & Remedy</div>
+    </div>
+  </div>
+
+  <!-- PAGE 1: INPUT VIEW -->
+  <div class="page-view active" id="pageInput">
+    <div class="card-container">
+      <div class="hero-mini">
+        <h2>Instant Plant Disease Diagnostics</h2>
+        <p>Upload a leaf image or use live camera to get real-time YOLOv8 disease analysis and dosage guidelines.</p>
+      </div>
+
+      <!-- Tab Switcher (Upload vs Camera) -->
+      <div class="tabs">
+        <button class="tabbtn active" id="btnUploadTab" type="button">
+          <svg viewBox="0 0 24 24"><path d="M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z"/></svg>
+          Upload Image
+        </button>
+        <button class="tabbtn" id="btnCameraTab" type="button">
+          <svg viewBox="0 0 24 24"><path d="M12 15c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3zm9-8h-3.17l-1.86-2H8.03L6.17 7H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2zm-9 13c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>
+          Live Camera
+        </button>
+      </div>
+
+      <!-- Option A: Upload File Dropzone -->
+      <div id="uploadBox" class="show">
+        <label class="dropzone" id="dropzoneLabel" for="fileInput">
+          <div class="upload-icon-wrapper">
+            <svg viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>
+          </div>
+          <div>
+            <div class="dropzone-title">Choose or Drag Leaf Image</div>
+            <div class="dropzone-subtitle">Click to browse • Supports JPG, PNG or WEBP</div>
+          </div>
+        </label>
+        <input type="file" id="fileInput" accept="image/*">
+      </div>
+
+      <!-- Option B: Camera Scan -->
+      <div id="cameraBox">
+        <div class="video-wrapper">
+          <video id="video" autoplay playsinline muted></video>
+        </div>
+        <div class="camrow">
+          <button class="btn-secondary" id="btnStartCam" type="button">Start Camera</button>
+          <button class="btn-secondary" id="btnCapture" type="button" disabled>Capture Photo</button>
+        </div>
+      </div>
+
+      <!-- Preview Thumbnail box on Input Page -->
+      <div id="inputPreviewContainer">
+        <div class="preview-header-bar">
+          <span class="preview-title-text">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+            Image Ready for Analysis
+          </span>
+          <button class="btn-remove-img" id="btnRemoveImg" type="button">Change Image</button>
+        </div>
+        <div class="preview-image-frame">
+          <img id="inputPreviewImg" alt="Selected leaf preview">
+        </div>
+      </div>
+
+      <!-- Submit Action Button -->
+      <button class="btn-primary" id="btnDetect" disabled type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+        Analyze Leaf Health
+      </button>
+
+      <!-- Status Loader -->
+      <div id="status">
+        <span class="loading-spinner"></span>
+        Analyzing leaf patterns & running YOLO model...
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 2: OUTPUT / RESULT VIEW -->
+  <div class="page-view" id="pageOutput">
+    <!-- Back Button Header -->
+    <div class="nav-back-bar">
+      <button class="btn-back" id="btnBackToInput" type="button">
+        <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        Scan Another Leaf
+      </button>
+    </div>
+
+    <div class="card-container">
+      <div class="output-hero">
+        <span class="output-hero-title">Diagnostic Results & Prescription</span>
+        <span class="output-hero-count" id="detectionCountBadge">0 Detections</span>
+      </div>
+
+      <!-- Analyzed Image Canvas Display -->
+      <div class="ai-canvas-wrapper">
+        <img id="outputPreviewImg" alt="Analyzed Leaf">
+        <canvas id="overlay"></canvas>
+      </div>
+
+      <!-- Prediction Results Cards -->
+      <div id="resultBox" class="result-wrapper"></div>
+    </div>
+  </div>
+
+  <footer>
+    LeafScout AI App • Academic Demo Edition
+  </footer>
+</div>
+
+<canvas id="hiddenCanvas" style="display:none;"></canvas>
+
+<script>
+var TREATMENTS = {
+  "Cassava Bacterial Blight":  { medicine: "Copper oxychloride 50% WP", price: "Rs 320/kg", tank: "3 g per litre water", drone: "600 ml per acre",
+    steps: ["Remove and destroy severely infected leaves", "Spray copper oxychloride at the dose shown, in early morning or evening", "Repeat every 10-14 days until symptoms stop spreading", "Avoid overhead irrigation which spreads bacteria"] },
+  "Cassava Brown Leaf Spot":   { medicine: "Mancozeb 75% WP", price: "Rs 260/kg", tank: "2.5 g per litre water", drone: "500 ml per acre",
+    steps: ["Remove fallen infected leaves from the field", "Spray mancozeb at the dose shown", "Repeat every 10 days during humid weather", "Improve spacing between plants for airflow"] },
+  "Cassava Healthy":           { medicine: "No treatment needed", price: "-", tank: "-", drone: "-",
+    steps: ["No action needed - plant looks healthy", "Continue routine monitoring every 1-2 weeks"] },
+  "Cassava Mosaic":            { medicine: "No chemical cure (viral)", price: "-", tank: "-", drone: "-",
+    steps: ["Uproot and destroy the infected plant to stop spread", "Control whiteflies (the vector) with a recommended insecticide", "Use certified virus-free planting material next season"] },
+  "Cassava Root Rot":          { medicine: "Carbendazim 50% WP", price: "Rs 410/kg", tank: "1 g per litre water", drone: "400 ml per acre",
+    steps: ["Improve field drainage - root rot is worse in waterlogged soil", "Drench soil around affected plants with carbendazim solution", "Remove severely rotted plants to prevent spread"] },
+  "Corn Brown Spots":          { medicine: "Propiconazole 25% EC", price: "Rs 650/litre", tank: "1 ml per litre water", drone: "300 ml per acre",
+    steps: ["Spray propiconazole at first sign of spots", "Repeat after 14 days if symptoms continue", "Rotate crop next season to reduce soil-borne spread"] },
+  "Corn Charcoal":             { medicine: "Trichoderma viride bio-fungicide", price: "Rs 180/kg", tank: "5 g per litre water", drone: "1 kg per acre",
+    steps: ["Apply Trichoderma to soil around the base of plants", "Avoid moisture stress - water regularly in dry spells", "Remove and burn severely affected stalks after harvest"] },
+  "Corn Chlorotic Leaf Spot":  { medicine: "Mancozeb 75% WP", price: "Rs 260/kg", tank: "2.5 g per litre water", drone: "500 ml per acre",
+    steps: ["Spray mancozeb at the dose shown", "Repeat every 10-14 days", "Remove crop debris after harvest to reduce carryover"] },
+  "Corn Gray leaf spot":       { medicine: "Azoxystrobin 23% SC", price: "Rs 900/litre", tank: "1 ml per litre water", drone: "300 ml per acre",
+    steps: ["Spray at first sign of gray lesions on lower leaves", "Repeat after 14-21 days if disease pressure is high", "Consider resistant hybrid varieties next season"] },
+  "Corn Healthy":              { medicine: "No treatment needed", price: "-", tank: "-", drone: "-",
+    steps: ["No action needed - plant looks healthy", "Continue routine monitoring every 1-2 weeks"] },
+  "Corn Insects Damages":      { medicine: "Chlorantraniliprole 18.5% SC", price: "Rs 1200/100ml", tank: "0.4 ml per litre water", drone: "60 ml per acre",
+    steps: ["Spray at the dose shown, targeting affected whorls", "Reapply after 10-14 days if fresh damage appears", "Monitor field weekly for early pest detection"] },
+  "Corn Mildew":               { medicine: "Metalaxyl + Mancozeb WP", price: "Rs 410/kg", tank: "2.5 g per litre water", drone: "500 ml per acre",
+    steps: ["Spray combination fungicide at first symptoms", "Repeat every 10 days during wet weather", "Avoid dense planting to reduce humidity around plants"] },
+  "Corn Purple Discoloration": { medicine: "DAP foliar spray (phosphorus deficiency)", price: "Rs 35/kg", tank: "10 g per litre water", drone: "-",
+    steps: ["This is likely a nutrient deficiency, not a disease", "Apply DAP foliar spray at the dose shown", "Get a soil test done to confirm phosphorus levels"] },
+  "Corn Smut":                 { medicine: "Propiconazole 25% EC", price: "Rs 650/litre", tank: "1 ml per litre water", drone: "300 ml per acre",
+    steps: ["Remove and destroy smut galls before they rupture", "Spray propiconazole as a preventive on healthy plants nearby", "Avoid mechanical injury to stalks during weeding"] },
+  "Corn Streak":               { medicine: "Imidacloprid 17.8% SL (vector control)", price: "Rs 280/100ml", tank: "0.3 ml per litre water", drone: "-",
+    steps: ["Spray imidacloprid to control the leafhopper vector", "Remove severely infected plants early", "Use tolerant varieties in high-risk areas"] },
+  "Corn Stripe":               { medicine: "Propiconazole 25% EC", price: "Rs 650/litre", tank: "1 ml per litre water", drone: "300 ml per acre",
+    steps: ["Spray propiconazole at the dose shown", "Repeat after 14 days if needed", "Ensure balanced field nutrition to improve plant resilience"] },
+  "Corn Violet Decoloration":  { medicine: "DAP foliar spray (phosphorus deficiency)", price: "Rs 35/kg", tank: "10 g per litre water", drone: "-",
+    steps: ["Likely a phosphorus deficiency from cold or poor soil", "Apply DAP foliar spray at the dose shown", "Recheck plants after 7-10 days for improvement"] },
+  "Corn Yellow Spots":         { medicine: "Mancozeb 75% WP", price: "Rs 260/kg", tank: "2.5 g per litre water", drone: "500 ml per acre",
+    steps: ["Spray mancozeb at the dose shown", "Repeat every 10-14 days in humid conditions", "Remove infected debris after harvest"] },
+  "Corn Yellowing":            { medicine: "Urea foliar spray (nitrogen deficiency)", price: "Rs 28/kg", tank: "20 g per litre water", drone: "-",
+    steps: ["Likely a nitrogen deficiency", "Apply urea foliar spray at the dose shown", "Follow up with a soil nutrient test if yellowing persists"] },
+  "Corn leaf blight":          { medicine: "Mancozeb 75% WP", price: "Rs 260/kg", tank: "2.5 g per litre water", drone: "500 ml per acre",
+    steps: ["Spray mancozeb at the first sign of lesions", "Repeat every 10-14 days during the growing season", "Rotate with a non-host crop next season"] },
+  "Corn rust leaf":            { medicine: "Propiconazole 25% EC", price: "Rs 650/litre", tank: "1 ml per litre water", drone: "300 ml per acre",
+    steps: ["Spray propiconazole as soon as rust pustules appear", "Repeat after 14 days if pressure continues", "Choose rust-resistant hybrids where available"] },
+  "Tomato Brown Spots":        { medicine: "Chlorothalonil 75% WP", price: "Rs 380/kg", tank: "2 g per litre water", drone: "400 ml per acre",
+    steps: ["Remove lower infected leaves to slow spread", "Spray chlorothalonil at the dose shown", "Stake plants to improve airflow and reduce humidity"] },
+  "Tomato bacterial wilt":     { medicine: "Copper oxychloride 50% WP", price: "Rs 320/kg", tank: "3 g per litre water", drone: "600 ml per acre",
+    steps: ["Uproot and destroy severely wilted plants immediately", "Drench soil around remaining plants with copper solution", "Avoid planting tomatoes in the same soil next season"] },
+  "Tomato blight leaf":        { medicine: "Metalaxyl + Mancozeb WP", price: "Rs 410/kg", tank: "2.5 g per litre water", drone: "500 ml per acre",
+    steps: ["Spray at first sign of blight lesions", "Repeat every 7-10 days during wet weather", "Remove and destroy severely blighted plants"] },
+  "Tomato healthy":            { medicine: "No treatment needed", price: "-", tank: "-", drone: "-",
+    steps: ["No action needed - plant looks healthy", "Continue routine monitoring every 1-2 weeks"] },
+  "Tomato leaf mosaic virus":  { medicine: "No chemical cure (viral)", price: "-", tank: "-", drone: "-",
+    steps: ["Uproot and destroy the infected plant", "Control aphids (common vector) with a recommended insecticide", "Wash hands and tools after handling infected plants"] },
+  "Tomato leaf yellow virus":  { medicine: "Imidacloprid 17.8% SL (whitefly vector control)", price: "Rs 280/100ml", tank: "0.3 ml per litre water", drone: "-",
+    steps: ["Spray imidacloprid to control the whitefly vector", "Remove severely infected plants to reduce spread", "Use yellow sticky traps to monitor whitefly levels"] }
+};
+
+var selectedFile = null;
+var cameraStream = null;
+
+// Page Elements
+var pageInput = document.getElementById('pageInput');
+var pageOutput = document.getElementById('pageOutput');
+var nodeStep1 = document.getElementById('nodeStep1');
+var nodeStep2 = document.getElementById('nodeStep2');
+var btnBackToInput = document.getElementById('btnBackToInput');
+
+// Input Elements
+var uploadBox = document.getElementById('uploadBox');
+var cameraBox = document.getElementById('cameraBox');
+var btnUploadTab = document.getElementById('btnUploadTab');
+var btnCameraTab = document.getElementById('btnCameraTab');
+var dropzoneLabel = document.getElementById('dropzoneLabel');
+var fileInput = document.getElementById('fileInput');
+var video = document.getElementById('video');
+var btnStartCam = document.getElementById('btnStartCam');
+var btnCapture = document.getElementById('btnCapture');
+var hiddenCanvas = document.getElementById('hiddenCanvas');
+var inputPreviewContainer = document.getElementById('inputPreviewContainer');
+var inputPreviewImg = document.getElementById('inputPreviewImg');
+var btnRemoveImg = document.getElementById('btnRemoveImg');
+var btnDetect = document.getElementById('btnDetect');
+var statusEl = document.getElementById('status');
+
+// Output Elements
+var outputPreviewImg = document.getElementById('outputPreviewImg');
+var overlay = document.getElementById('overlay');
+var resultBox = document.getElementById('resultBox');
+var detectionCountBadge = document.getElementById('detectionCountBadge');
+
+// Tab Navigation logic
+btnUploadTab.onclick = function () {
+  btnUploadTab.classList.add('active');
+  btnCameraTab.classList.remove('active');
+  uploadBox.classList.add('show');
+  cameraBox.classList.remove('show');
+  stopCamera();
+};
+
+btnCameraTab.onclick = function () {
+  btnCameraTab.classList.add('active');
+  btnUploadTab.classList.remove('active');
+  cameraBox.classList.add('show');
+  uploadBox.classList.remove('show');
+};
+
+// Drag & Drop visual state
+dropzoneLabel.ondragover = function(e) {
+  e.preventDefault();
+  dropzoneLabel.classList.add('dragover');
+};
+
+dropzoneLabel.ondragleave = function() {
+  dropzoneLabel.classList.remove('dragover');
+};
+
+dropzoneLabel.ondrop = function(e) {
+  e.preventDefault();
+  dropzoneLabel.classList.remove('dragover');
+  if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+    handleFile(e.dataTransfer.files[0]);
+  }
+};
+
+// Camera logic
+btnStartCam.onclick = function () {
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } })
+    .then(function (stream) {
+      cameraStream = stream;
+      video.srcObject = stream;
+      btnCapture.disabled = false;
+      btnStartCam.textContent = "Camera Streaming...";
+    })
+    .catch(function (err) {
+      alert("Could not access camera: " + err.message);
+    });
+};
+
+function stopCamera() {
+  if (cameraStream) {
+    cameraStream.getTracks().forEach(function (t) { t.stop(); });
+    cameraStream = null;
+    btnCapture.disabled = true;
+    btnStartCam.textContent = "Start Camera";
+  }
+}
+
+btnCapture.onclick = function () {
+  hiddenCanvas.width = video.videoWidth;
+  hiddenCanvas.height = video.videoHeight;
+  hiddenCanvas.getContext('2d').drawImage(video, 0, 0);
+  hiddenCanvas.toBlob(function (blob) {
+    var capturedFile = new File([blob], "camera_capture.jpg", { type: "image/jpeg" });
+    handleFile(capturedFile);
+  }, 'image/jpeg', 0.95);
+};
+
+fileInput.onchange = function (e) {
+  var f = e.target.files[0];
+  if (f) handleFile(f);
+};
+
+function handleFile(file) {
+  selectedFile = file;
+  var reader = new FileReader();
+  reader.onload = function (evt) {
+    inputPreviewImg.src = evt.target.result;
+    inputPreviewContainer.style.display = 'block';
+    btnDetect.disabled = false;
+  };
+  reader.readAsDataURL(file);
+}
+
+btnRemoveImg.onclick = function () {
+  selectedFile = null;
+  fileInput.value = '';
+  inputPreviewImg.src = '';
+  inputPreviewContainer.style.display = 'none';
+  btnDetect.disabled = true;
+};
+
+// Page Switcher helper functions
+function showPage1() {
+  pageInput.classList.add('active');
+  pageOutput.classList.remove('active');
+  nodeStep1.classList.add('active');
+  nodeStep2.classList.remove('active');
+}
+
+function showPage2() {
+  pageInput.classList.remove('active');
+  pageOutput.classList.add('active');
+  nodeStep1.classList.remove('active');
+  nodeStep2.classList.add('active');
+}
+
+btnBackToInput.onclick = function() {
+  showPage1();
+};
+
+// Form Detection Submit
+btnDetect.onclick = function () {
+  if (!selectedFile) return;
+
+  statusEl.style.display = 'block';
+  btnDetect.disabled = true;
+  resultBox.innerHTML = '';
+
+  var formData = new FormData();
+  formData.append('file', selectedFile);
+
+  fetch('/predict', { method: 'POST', body: formData })
+    .then(function (res) { return res.json(); })
+    .then(function (data) {
+      statusEl.style.display = 'none';
+      btnDetect.disabled = false;
+
+      // Prepare Output Preview Image & Bounding Box Overlay
+      outputPreviewImg.src = inputPreviewImg.src;
+      
+      outputPreviewImg.onload = function () {
+        overlay.width = outputPreviewImg.clientWidth;
+        overlay.height = outputPreviewImg.clientHeight;
+        var ctx = overlay.getContext('2d');
+        ctx.clearRect(0, 0, overlay.width, overlay.height);
+
+        if (!data.detections || data.detections_count === 0) {
+          detectionCountBadge.textContent = "0 Detections";
+          resultBox.innerHTML = '<div class="no-result-card">' +
+            '<svg width="32" height="32" viewBox="0 0 24 24" fill="#FCA5A5"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>' +
+            '<div>No plant disease patterns were detected in this image.<br>Please ensure the leaf photo has clear lighting and focus.</div>' +
+          '</div>';
+        } else {
+          detectionCountBadge.textContent = data.detections_count + (data.detections_count === 1 ? " Disease Detected" : " Diseases Detected");
+
+          var scaleX = outputPreviewImg.clientWidth / data.image_width;
+          var scaleY = outputPreviewImg.clientHeight / data.image_height;
+
+          ctx.strokeStyle = '#F59E0B';
+          ctx.lineWidth = 3;
+
+          var html = '';
+          data.detections.forEach(function (det) {
+            var x1 = det.bbox.x1 * scaleX, y1 = det.bbox.y1 * scaleY;
+            var w = (det.bbox.x2 - det.bbox.x1) * scaleX, h = (det.bbox.y2 - det.bbox.y1) * scaleY;
+            ctx.strokeRect(x1, y1, w, h);
+
+            var t = TREATMENTS[det.class_name] || { medicine: "Not available", price: "-", tank: "-", drone: "-", steps: ["Consult a local agricultural officer for guidance."] };
+            var pct = (det.confidence * 100).toFixed(1);
+
+            var stepsHtml = t.steps.map(function (s, i) {
+              return '<div class="step-item"><div class="step-item-num">' + (i + 1) + '</div><div class="step-item-text">' + s + '</div></div>';
+            }).join('');
+
+            html += '<div class="result-card">' +
+              '<div class="result-header">' +
+                '<h3 class="result-title">' + det.class_name + '</h3>' +
+                '<span class="conf-badge">Confidence ' + pct + '%</span>' +
+              '</div>' +
+              '<div class="conf-bar-track"><div class="conf-bar-fill" style="width:' + pct + '%;"></div></div>' +
+              
+              '<div class="section-label">Prescription & Pricing</div>' +
+              '<div class="info-grid">' +
+                '<div class="info-tile"><span>Medicine Name</span><span>' + t.medicine + '</span></div>' +
+                '<div class="info-tile"><span>Estimated Cost</span><span>' + t.price + '</span></div>' +
+                '<div class="info-tile"><span>Tank / Sprayer Dosage</span><span>' + t.tank + '</span></div>' +
+                '<div class="info-tile"><span>Drone Spray Dosage</span><span>' + t.drone + '</span></div>' +
+              '</div>' +
+              
+              '<div class="section-label">Treatment Action Steps</div>' +
+              '<div class="steps-list">' + stepsHtml + '</div>' +
+            '</div>';
+          });
+
+          html += '<div class="disclaimer-card">⚠️ NOTICE: Dosage and treatment info are illustrative academic estimates. Always verify with a licensed agricultural expert before chemical application.</div>';
+          resultBox.innerHTML = html;
+        }
+
+        // Switch to Output Page View
+        showPage2();
+      };
+    })
+    .catch(function (err) {
+      statusEl.style.display = 'none';
+      btnDetect.disabled = false;
+      alert("Unable to reach prediction server. Please check backend connection.");
+      console.error(err);
+    });
+};
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.getRegistrations().then(function(registrations) {
+    for (var i = 0; i < registrations.length; i++) {
+      registrations[i].unregister();
+    }
+  });
+  if (window.caches) {
+    caches.keys().then(function(names) {
+      for (var j = 0; j < names.length; j++) {
+        caches.delete(names[j]);
+      }
+    });
+  }
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('/service-worker.js?v=3').catch(function(){});
+  });
+}
+</script>
+
+</body>
+</html>

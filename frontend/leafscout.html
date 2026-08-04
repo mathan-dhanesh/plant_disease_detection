@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LeafScout</title>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#0F1712">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0F1712; --card: #17211A; --card2: #1E2B22;
+    --moss: #1D9E75; --moss-light: #2BC090;
+    --blight: #F2A65A;
+    --text: #E9F3EC; --text-dim: #9FB5A9; --line: #2A362E;
+    --danger: #E24B4A;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #05100A; font-family: 'Inter', sans-serif; color: var(--text); }
+  .app { max-width: 460px; margin: 0 auto; min-height: 100vh; background: var(--bg); }
+
+  header { background: var(--card); padding: 22px 20px; text-align: center; border-bottom: 1px solid var(--line); }
+  header h1 { font-family: 'Fraunces', serif; font-size: 22px; margin: 0; color: var(--moss-light); }
+  header p { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--text-dim); margin: 4px 0 0; }
+
+  main { padding: 20px; }
+
+  .tabs { display: flex; gap: 4px; background: var(--card); border-radius: 10px; padding: 4px; margin-bottom: 16px; }
+  .tabbtn { flex: 1; padding: 10px; border: none; background: transparent; border-radius: 7px; font-weight: 600; font-size: 13.5px; color: var(--text-dim); cursor: pointer; }
+  .tabbtn.active { background: var(--moss); color: #05100A; }
+
+  #uploadBox, #cameraBox { display: none; }
+  #uploadBox.show, #cameraBox.show { display: block; }
+
+  .dropzone {
+    border: 2px dashed var(--moss); border-radius: 14px; padding: 40px 20px;
+    text-align: center; cursor: pointer; background: var(--card);
+  }
+  .dropzone p { margin: 8px 0 0; font-weight: 600; color: var(--moss-light); }
+  .dropzone span { font-size: 12px; color: var(--text-dim); }
+  input[type=file] { display: none; }
+
+  video { width: 100%; border-radius: 14px; background: #000; display: block; }
+  .camrow { display: flex; gap: 10px; margin-top: 10px; }
+
+  #previewBox { display: none; margin-top: 16px; position: relative; }
+  #previewImg { width: 100%; border-radius: 14px; display: block; }
+  #overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+
+  button.primary {
+    width: 100%; padding: 14px; margin-top: 16px; border: none; border-radius: 10px;
+    background: var(--moss); color: #05100A; font-weight: 600; font-size: 15px; cursor: pointer;
+  }
+  button.primary:disabled { background: #3A473F; color: var(--text-dim); cursor: not-allowed; }
+  button.secondary {
+    flex: 1; padding: 12px; border: 1px solid var(--moss); border-radius: 10px;
+    background: transparent; color: var(--moss-light); font-weight: 600; font-size: 14px; cursor: pointer;
+  }
+
+  #status { text-align: center; font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: var(--blight); margin-top: 12px; display: none; }
+
+  .result { background: var(--card); border-radius: 14px; padding: 16px; margin-top: 16px; border: 1px solid var(--line); }
+  .result h2 { font-family: 'Fraunces', serif; color: var(--moss-light); font-size: 18px; margin: 0 0 6px; }
+  .conf-row { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+  .conf-track { flex: 1; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+  .conf-fill { height: 100%; background: var(--blight); }
+  .conf-text { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--blight); }
+
+  .subheading { font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; letter-spacing: 0.04em; color: var(--text-dim); margin: 14px 0 8px; text-transform: uppercase; }
+
+  .info-row { display: flex; justify-content: space-between; padding: 6px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+  .info-row span:first-child { color: var(--text-dim); }
+  .info-row span:last-child { font-weight: 600; text-align: right; max-width: 60%; }
+
+  .steps { background: var(--card2); border-radius: 10px; padding: 12px 14px; margin-top: 4px; }
+  .step-item { display: flex; gap: 10px; padding: 7px 0; font-size: 13px; align-items: flex-start; }
+  .step-num {
+    flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; background: var(--moss);
+    color: #05100A; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center; margin-top: 1px;
+  }
+  .step-text { color: var(--text); line-height: 1.5; }
+
+  .warn {
+    background: rgba(242,166,90,0.12); color: var(--blight); font-family: 'IBM Plex Mono', monospace;
+    font-size: 10.5px; padding: 9px 10px; border-radius: 8px; margin-top: 14px; line-height: 1.5;
+  }
+  .no-result { text-align: center; color: var(--danger); padding: 20px; font-size: 14px; background: var(--card); border-radius: 14px; margin-top: 16px; }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header>
+    <h1>LeafScout</h1>
+    <p>PLANT DISEASE DETECTOR</p>
+  </header>
+
+  <main>
+    <div class="tabs">
+      <button class="tabbtn active" id="btnUploadTab" type="button">Upload Image</button>
+      <button class="tabbtn" id="btnCameraTab" type="button">Use Camera</button>
+    </div>
+
+    <div id="uploadBox" class="show">
+      <label class="dropzone" for="fileInput">
+        <div style="font-size:26px;">FILE</div>
+        <p>Choose a leaf photo</p>
+        <span>JPG or PNG</span>
+      </label>
+      <input type="file" id="fileInput" accept="image/*">
+    </div>
+
+    <div id="cameraBox">
+      <video id="video" autoplay playsinline muted></video>
+      <div class="camrow">
+        <button class="secondary" id="btnStartCam" type="button">Start Camera</button>
+        <button class="secondary" id="btnCapture" type="button" disabled>Capture Photo</button>
+      </div>
+    </div>
+
+    <div id="previewBox">
+      <img id="previewImg">
+      <canvas id="overlay"></canvas>
+    </div>
+
+    <button class="primary" id="btnDetect" disabled type="button">Detect Disease</button>
+    <div id="status">Analyzing the leaf...</div>
+
+    <div id="resultBox"></div>
+  </main>
+</div>
+
+<canvas id="hiddenCanvas" style="display:none;"></canvas>
+
+<script>
+var TREATMENTS = {
+  "Cassava Bacterial Blight":  { medicine: "Copper oxychloride 50% WP", price: "Rs 320/kg", tank: "3 g per litre water", drone: "600 ml per acre",
+    steps: ["Remove and destroy severely infected leaves", "Spray copper oxychloride at the dose shown, in early morning or evening", "Repeat every 10-14 days until symptoms stop spreading", "Avoid overhead irrigation which spreads bacteria"] },
+  "Cassava Brown Leaf Spot":   { medicine: "Mancozeb 75% WP", price: "Rs 260/kg", tank: "2.5 g per litre water", drone: "500 ml per acre",
+    steps: ["Remove fallen infected leaves from the field", "Spray mancozeb at the dose shown", "Repeat every 10 days during humid weather", "Improve spacing between plants for airflow"] },
+  "Cassava Healthy":           { medicine: "No treatment needed", price: "-", tank: "-", drone: "-",
+    steps: ["No action needed - plant looks healthy", "Continue routine monitoring every 1-2 weeks"] },
+  "Cassava Mosaic":            { medicine: "No chemical cure (viral)", price: "-", tank: "-", drone: "-",
+    steps: ["Uproot and destroy the infected plant to stop spread", "Control whiteflies (the vector) with a recommended insecticide", "Use certified virus-free planting material next season"] },
+  "Cassava Root Rot":          { medicine: "Carbendazim 50% WP", price: "Rs 410/kg", tank: "1 g per litre water", drone: "400 ml per acre",
+    steps: ["Improve field drainage - root rot is worse in waterlogged soil", "Drench soil around affected plants with carbendazim solution", "Remove severely rotted plants to prevent spread"] },
+  "Corn Brown Spots":          { medicine: "Propiconazole 25% EC", price: "Rs 650/litre", tank: "1 ml per litre water", drone: "300 ml per acre",
+    steps: ["Spray propiconazole at first sign of spots", "Repeat after 14 days if symptoms continue", "Rotate crop next season to reduce soil-borne spread"] },
+  "Corn Charcoal":             { medicine: "Trichoderma viride bio-fungicide", price: "Rs 180/kg", tank: "5 g per litre water", drone: "1 kg per acre",
+    steps: ["Apply Trichoderma to soil around the base of plants", "Avoid moisture stress - water regularly in dry spells", "Remove and burn severely affected stalks after harvest"] },
+  "Corn Chlorotic Leaf Spot":  { medicine: "Mancozeb 75% WP", price: "Rs 260/kg", tank: "2.5 g per litre water", drone: "500 ml per acre",
+    steps: ["Spray mancozeb at the dose shown", "Repeat every 10-14 days", "Remove crop debris after harvest to reduce carryover"] },
+  "Corn Gray leaf spot":       { medicine: "Azoxystrobin 23% SC", price: "Rs 900/litre", tank: "1 ml per litre water", drone: "300 ml per acre",
+    steps: ["Spray at first sign of gray lesions on lower leaves", "Repeat after 14-21 days if disease pressure is high", "Consider resistant hybrid varieties next season"] },
+  "Corn Healthy":              { medicine: "No treatment needed", price: "-", tank: "-", drone: "-",
+    steps: ["No action needed - plant looks healthy", "Continue routine monitoring every 1-2 weeks"] },
+  "Corn Insects Damages":      { medicine: "Chlorantraniliprole 18.5% SC", price: "Rs 1200/100ml", tank: "0.4 ml per litre water", drone: "60 ml per acre",
+    steps: ["Spray at the dose shown, targeting affected whorls", "Reapply after 10-14 days if fresh damage appears", "Monitor field weekly for early pest detection"] },
+  "Corn Mildew":               { medicine: "Metalaxyl + Mancozeb WP", price: "Rs 410/kg", tank: "2.5 g per litre water", drone: "500 ml per acre",
+    steps: ["Spray combination fungicide at first symptoms", "Repeat every 10 days during wet weather", "Avoid dense planting to reduce humidity around plants"] },
+  "Corn Purple Discoloration": { medicine: "DAP foliar spray (phosphorus deficiency)", price: "Rs 35/kg", tank: "10 g per litre water", drone: "-",
+    steps: ["This is likely a nutrient deficiency, not a disease", "Apply DAP foliar spray at the dose shown", "Get a soil test done to confirm phosphorus levels"] },
+  "Corn Smut":                 { medicine: "Propiconazole 25% EC", price: "Rs 650/litre", tank: "1 ml per litre water", drone: "300 ml per acre",
+    steps: ["Remove and destroy smut galls before they rupture", "Spray propiconazole as a preventive on healthy plants nearby", "Avoid mechanical injury to stalks during weeding"] },
+  "Corn Streak":               { medicine: "Imidacloprid 17.8% SL (vector control)", price: "Rs 280/100ml", tank: "0.3 ml per litre water", drone: "-",
+    steps: ["Spray imidacloprid to control the leafhopper vector", "Remove severely infected plants early", "Use tolerant varieties in high-risk areas"] },
+  "Corn Stripe":               { medicine: "Propiconazole 25% EC", price: "Rs 650/litre", tank: "1 ml per litre water", drone: "300 ml per acre",
+    steps: ["Spray propiconazole at the dose shown", "Repeat after 14 days if needed", "Ensure balanced field nutrition to improve plant resilience"] },
+  "Corn Violet Decoloration":  { medicine: "DAP foliar spray (phosphorus deficiency)", price: "Rs 35/kg", tank: "10 g per litre water", drone: "-",
+    steps: ["Likely a phosphorus deficiency from cold or poor soil", "Apply DAP foliar spray at the dose shown", "Recheck plants after 7-10 days for improvement"] },
+  "Corn Yellow Spots":         { medicine: "Mancozeb 75% WP", price: "Rs 260/kg", tank: "2.5 g per litre water", drone: "500 ml per acre",
+    steps: ["Spray mancozeb at the dose shown", "Repeat every 10-14 days in humid conditions", "Remove infected debris after harvest"] },
+  "Corn Yellowing":            { medicine: "Urea foliar spray (nitrogen deficiency)", price: "Rs 28/kg", tank: "20 g per litre water", drone: "-",
+    steps: ["Likely a nitrogen deficiency", "Apply urea foliar spray at the dose shown", "Follow up with a soil nutrient test if yellowing persists"] },
+  "Corn leaf blight":          { medicine: "Mancozeb 75% WP", price: "Rs 260/kg", tank: "2.5 g per litre water", drone: "500 ml per acre",
+    steps: ["Spray mancozeb at the first sign of lesions", "Repeat every 10-14 days during the growing season", "Rotate with a non-host crop next season"] },
+  "Corn rust leaf":            { medicine: "Propiconazole 25% EC", price: "Rs 650/litre", tank: "1 ml per litre water", drone: "300 ml per acre",
+    steps: ["Spray propiconazole as soon as rust pustules appear", "Repeat after 14 days if pressure continues", "Choose rust-resistant hybrids where available"] },
+  "Tomato Brown Spots":        { medicine: "Chlorothalonil 75% WP", price: "Rs 380/kg", tank: "2 g per litre water", drone: "400 ml per acre",
+    steps: ["Remove lower infected leaves to slow spread", "Spray chlorothalonil at the dose shown", "Stake plants to improve airflow and reduce humidity"] },
+  "Tomato bacterial wilt":     { medicine: "Copper oxychloride 50% WP", price: "Rs 320/kg", tank: "3 g per litre water", drone: "600 ml per acre",
+    steps: ["Uproot and destroy severely wilted plants immediately", "Drench soil around remaining plants with copper solution", "Avoid planting tomatoes in the same soil next season"] },
+  "Tomato blight leaf":        { medicine: "Metalaxyl + Mancozeb WP", price: "Rs 410/kg", tank: "2.5 g per litre water", drone: "500 ml per acre",
+    steps: ["Spray at first sign of blight lesions", "Repeat every 7-10 days during wet weather", "Remove and destroy severely blighted plants"] },
+  "Tomato healthy":            { medicine: "No treatment needed", price: "-", tank: "-", drone: "-",
+    steps: ["No action needed - plant looks healthy", "Continue routine monitoring every 1-2 weeks"] },
+  "Tomato leaf mosaic virus":  { medicine: "No chemical cure (viral)", price: "-", tank: "-", drone: "-",
+    steps: ["Uproot and destroy the infected plant", "Control aphids (common vector) with a recommended insecticide", "Wash hands and tools after handling infected plants"] },
+  "Tomato leaf yellow virus":  { medicine: "Imidacloprid 17.8% SL (whitefly vector control)", price: "Rs 280/100ml", tank: "0.3 ml per litre water", drone: "-",
+    steps: ["Spray imidacloprid to control the whitefly vector", "Remove severely infected plants to reduce spread", "Use yellow sticky traps to monitor whitefly levels"] }
+};
+
+var selectedFile = null;
+var cameraStream = null;
+
+var uploadBox = document.getElementById('uploadBox');
+var cameraBox = document.getElementById('cameraBox');
+var btnUploadTab = document.getElementById('btnUploadTab');
+var btnCameraTab = document.getElementById('btnCameraTab');
+var fileInput = document.getElementById('fileInput');
+var video = document.getElementById('video');
+var btnStartCam = document.getElementById('btnStartCam');
+var btnCapture = document.getElementById('btnCapture');
+var hiddenCanvas = document.getElementById('hiddenCanvas');
+var previewBox = document.getElementById('previewBox');
+var previewImg = document.getElementById('previewImg');
+var overlay = document.getElementById('overlay');
+var btnDetect = document.getElementById('btnDetect');
+var statusEl = document.getElementById('status');
+var resultBox = document.getElementById('resultBox');
+
+btnUploadTab.onclick = function () {
+  btnUploadTab.classList.add('active');
+  btnCameraTab.classList.remove('active');
+  uploadBox.classList.add('show');
+  cameraBox.classList.remove('show');
+  stopCamera();
+};
+
+btnCameraTab.onclick = function () {
+  btnCameraTab.classList.add('active');
+  btnUploadTab.classList.remove('active');
+  cameraBox.classList.add('show');
+  uploadBox.classList.remove('show');
+};
+
+btnStartCam.onclick = function () {
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } })
+    .then(function (stream) {
+      cameraStream = stream;
+      video.srcObject = stream;
+      btnCapture.disabled = false;
+      btnStartCam.textContent = "Camera On";
+    })
+    .catch(function (err) {
+      alert("Could not access camera: " + err.message);
+    });
+};
+
+function stopCamera() {
+  if (cameraStream) {
+    cameraStream.getTracks().forEach(function (t) { t.stop(); });
+    cameraStream = null;
+    btnCapture.disabled = true;
+    btnStartCam.textContent = "Start Camera";
+  }
+}
+
+btnCapture.onclick = function () {
+  hiddenCanvas.width = video.videoWidth;
+  hiddenCanvas.height = video.videoHeight;
+  hiddenCanvas.getContext('2d').drawImage(video, 0, 0);
+  hiddenCanvas.toBlob(function (blob) {
+    selectedFile = new File([blob], "capture.jpg", { type: "image/jpeg" });
+    showPreview(URL.createObjectURL(blob));
+  }, 'image/jpeg', 0.9);
+};
+
+fileInput.onchange = function (e) {
+  var f = e.target.files[0];
+  if (!f) return;
+  selectedFile = f;
+  var reader = new FileReader();
+  reader.onload = function (evt) { showPreview(evt.target.result); };
+  reader.readAsDataURL(f);
+};
+
+function showPreview(url) {
+  previewImg.src = url;
+  previewImg.onload = function () {
+    overlay.width = previewImg.clientWidth;
+    overlay.height = previewImg.clientHeight;
+    overlay.getContext('2d').clearRect(0, 0, overlay.width, overlay.height);
+  };
+  previewBox.style.display = 'block';
+  btnDetect.disabled = false;
+  resultBox.innerHTML = '';
+}
+
+btnDetect.onclick = function () {
+  if (!selectedFile) return;
+
+  statusEl.style.display = 'block';
+  resultBox.innerHTML = '';
+  btnDetect.disabled = true;
+
+  var formData = new FormData();
+  formData.append('file', selectedFile);
+
+  fetch('/predict', { method: 'POST', body: formData })
+    .then(function (res) { return res.json(); })
+    .then(function (data) {
+      statusEl.style.display = 'none';
+      btnDetect.disabled = false;
+
+      if (!data.detections || data.detections_count === 0) {
+        resultBox.innerHTML = '<div class="no-result">No disease detected. Try a clearer photo of a single leaf.</div>';
+        return;
+      }
+
+      var scaleX = previewImg.clientWidth / data.image_width;
+      var scaleY = previewImg.clientHeight / data.image_height;
+      var ctx = overlay.getContext('2d');
+      ctx.clearRect(0, 0, overlay.width, overlay.height);
+      ctx.strokeStyle = '#F2A65A';
+      ctx.lineWidth = 3;
+
+      var html = '';
+      data.detections.forEach(function (det) {
+        var x1 = det.bbox.x1 * scaleX, y1 = det.bbox.y1 * scaleY;
+        var w = (det.bbox.x2 - det.bbox.x1) * scaleX, h = (det.bbox.y2 - det.bbox.y1) * scaleY;
+        ctx.strokeRect(x1, y1, w, h);
+
+        var t = TREATMENTS[det.class_name] || { medicine: "Not available", price: "-", tank: "-", drone: "-", steps: ["Consult a local agricultural officer for guidance."] };
+        var pct = (det.confidence * 100).toFixed(1);
+
+        var stepsHtml = t.steps.map(function (s, i) {
+          return '<div class="step-item"><div class="step-num">' + (i + 1) + '</div><div class="step-text">' + s + '</div></div>';
+        }).join('');
+
+        html += '<div class="result">' +
+          '<h2>' + det.class_name + '</h2>' +
+          '<div class="conf-row"><div class="conf-track"><div class="conf-fill" style="width:' + pct + '%;"></div></div><span class="conf-text">' + pct + '%</span></div>' +
+          '<div class="subheading">Treatment</div>' +
+          '<div class="info-row"><span>Medicine</span><span>' + t.medicine + '</span></div>' +
+          '<div class="info-row"><span>Price</span><span>' + t.price + '</span></div>' +
+          '<div class="info-row"><span>Tank / Farmer spray</span><span>' + t.tank + '</span></div>' +
+          '<div class="info-row"><span>Drone spray</span><span>' + t.drone + '</span></div>' +
+          '<div class="subheading">What to do next</div>' +
+          '<div class="steps">' + stepsHtml + '</div>' +
+        '</div>';
+      });
+      html += '<div class="warn">SAMPLE DATA - medicine, price, dosage and steps shown are illustrative for this academic project. Verify with a licensed agricultural officer before real-world use.</div>';
+      resultBox.innerHTML = html;
+    })
+    .catch(function (err) {
+      statusEl.style.display = 'none';
+      btnDetect.disabled = false;
+      resultBox.innerHTML = '<div class="no-result">Could not reach the server. Please try again.</div>';
+      console.error(err);
+    });
+};
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('/service-worker.js').catch(function(){});
+  });
+}
+</script>
+
+</body>
+</html>
