@@ -47,10 +47,10 @@ Farmers often lack quick, accessible tools to identify plant diseases early, lea
 
 | Metric | Score |
 |---|---|
-| mAP50 | (fill after training completes) |
-| mAP50-95 | (fill after training completes) |
-| Precision | (fill after training completes) |
-| Recall | (fill after training completes) |
+| mAP50 | (0.875) |
+| mAP50-95 | (0.711) |
+| Precision | (0.837) |
+| Recall | ( 0.853 ) |
 
 Training logs, confusion matrix, and loss curves are available in runs/detect/plant_disease_runs/.
 
