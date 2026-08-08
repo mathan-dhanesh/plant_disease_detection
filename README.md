@@ -92,10 +92,10 @@ Training logs, confusion matrix, and loss curves are available in runs/detect/pl
 │   ├── valid/images, valid/labels
 │   └── data.yaml
 ├── weights/
-│   └── best.pt              (trained model weights)
-├── app.py                    (FastAPI backend)
-├── train_yolov8n.py           (training script)
-├── balance_yolo_dataset.py    (class balancing / augmentation script)
+│   └── best.pt             
+├── app.py                    
+├── train_yolov8n.py           
+├── balance_yolo_dataset.py    
 └── README.md
 
 ---
