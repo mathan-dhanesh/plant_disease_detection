@@ -107,7 +107,3 @@ Training logs, confusion matrix, and loss curves are available in runs/detect/pl
 - Expand dataset to cover more crops and regional disease variants
 
 ---
-
-## License
-
-This project uses the FieldPlant dataset under CC BY 4.0. Code is for academic use.
