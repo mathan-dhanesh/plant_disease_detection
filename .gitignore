@@ -33,3 +33,5 @@ logs/
 # Temp
 *.tmp
 *.bak
+~$*
+*.db

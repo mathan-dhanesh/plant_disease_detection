@@ -1,23 +1,96 @@
 import io
 import os
-from fastapi import FastAPI, File, UploadFile, HTTPException
+import json
+import requests as http_requests
+from datetime import datetime, timedelta
+from typing import Optional
+
+from fastapi import FastAPI, File, UploadFile, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, HTMLResponse, FileResponse
+from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from PIL import Image
 from ultralytics import YOLO
+from jose import JWTError, jwt
+from passlib.context import CryptContext
+from pydantic import BaseModel
 import uvicorn
+
+from database import init_db, get_db, DB_PATH
 
 # ===========================
 # Project Paths
 # ===========================
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
+def load_env_file():
+    for env_path in [os.path.join(BASE_DIR, ".env"), os.path.join(os.path.dirname(BASE_DIR), ".env")]:
+        if os.path.exists(env_path):
+            with open(env_path, "r", encoding="utf-8") as f:
+                for line in f:
+                    line = line.strip()
+                    if line and not line.startswith("#") and "=" in line:
+                        k, v = line.split("=", 1)
+                        os.environ[k.strip()] = v.strip().strip('"').strip("'")
+
+load_env_file()
+
 MODEL_PATH = os.path.join(BASE_DIR, "checkpoints", "best.pt")
-HTML_PATH = os.path.join(BASE_DIR, "templates", "leafscout.html")
+HTML_PATH  = os.path.join(BASE_DIR, "templates", "leafscout.html")
 MANIFEST_PATH = os.path.join(BASE_DIR, "static", "manifest.json")
-SW_PATH = os.path.join(BASE_DIR, "static", "service-worker.js")
+SW_PATH    = os.path.join(BASE_DIR, "static", "service-worker.js")
 
 CONF_THRESHOLD = 0.35
+
+# ===========================
+# JWT + Auth Config
+# ===========================
+SECRET_KEY   = os.environ.get("SECRET_KEY", "leafscout-super-secret-change-in-prod-2024")
+ALGORITHM    = "HS256"
+TOKEN_EXPIRE = 60 * 24 * 7   # 7 days in minutes
+
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
+
+pwd_context   = CryptContext(schemes=["bcrypt"], deprecated="auto")
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/login", auto_error=False)
+
+# ===========================
+# Pydantic Models
+# ===========================
+class UserCreate(BaseModel):
+    username: str
+    password: str
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str
+    username: str
+
+class ChatRequest(BaseModel):
+    message: str
+    context: Optional[str] = ""
+
+# ===========================
+# Auth Helper Functions
+# ===========================
+def hash_password(password: str) -> str:
+    return pwd_context.hash(password)
+
+def verify_password(plain: str, hashed: str) -> bool:
+    return pwd_context.verify(plain, hashed)
+
+def create_access_token(data: dict) -> str:
+    expire = datetime.utcnow() + timedelta(minutes=TOKEN_EXPIRE)
+    return jwt.encode({**data, "exp": expire}, SECRET_KEY, algorithm=ALGORITHM)
+
+async def get_current_user(token: str = Depends(oauth2_scheme)) -> Optional[str]:
+    if not token:
+        return None
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        return payload.get("sub")
+    except JWTError:
+        return None
 
 # ===========================
 # Load YOLO Model
@@ -26,10 +99,17 @@ print("Loading YOLO model...")
 model = YOLO(MODEL_PATH)
 print("✅ Model Loaded Successfully!")
 
+from contextlib import asynccontextmanager
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    init_db()
+    yield
+
 # ===========================
 # FastAPI App
 # ===========================
-app = FastAPI(title="LeafScout API")
+app = FastAPI(title="LeafScout API", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -61,14 +141,8 @@ def home():
 @app.get("/manifest.json")
 def manifest():
     if os.path.exists(MANIFEST_PATH):
-        return FileResponse(
-            MANIFEST_PATH,
-            media_type="application/json"
-        )
-    return JSONResponse(
-        {"error": "manifest.json not found"},
-        status_code=404
-    )
+        return FileResponse(MANIFEST_PATH, media_type="application/json")
+    return JSONResponse({"error": "manifest.json not found"}, status_code=404)
 
 # ===========================
 # Service Worker
@@ -76,15 +150,222 @@ def manifest():
 @app.get("/service-worker.js")
 def service_worker():
     if os.path.exists(SW_PATH):
-        return FileResponse(
-            SW_PATH,
-            media_type="application/javascript"
+        return FileResponse(SW_PATH, media_type="application/javascript")
+    return JSONResponse({"error": "service-worker.js not found"}, status_code=404)
+
+# ===========================
+# Authentication Endpoints
+# ===========================
+@app.post("/register")
+def register(user: UserCreate):
+    if len(user.username.strip()) < 3:
+        raise HTTPException(status_code=400, detail="Username must be at least 3 characters.")
+    if len(user.password) < 6:
+        raise HTTPException(status_code=400, detail="Password must be at least 6 characters.")
+
+    db = get_db()
+    existing = db.cursor().execute(
+        "SELECT id FROM users WHERE username = ?", (user.username.strip(),)
+    ).fetchone()
+
+    if existing:
+        db.close()
+        raise HTTPException(status_code=400, detail="Username already taken.")
+
+    db.cursor().execute(
+        "INSERT INTO users (username, hashed_password) VALUES (?, ?)",
+        (user.username.strip(), hash_password(user.password))
+    )
+    db.commit()
+    db.close()
+    return {"message": "Account created successfully! You can now log in."}
+
+
+@app.post("/login", response_model=Token)
+def login(form: OAuth2PasswordRequestForm = Depends()):
+    db = get_db()
+    user = db.cursor().execute(
+        "SELECT * FROM users WHERE username = ?", (form.username.strip(),)
+    ).fetchone()
+    db.close()
+
+    if not user or not verify_password(form.password, user["hashed_password"]):
+        raise HTTPException(status_code=401, detail="Invalid username or password.")
+
+    token = create_access_token({"sub": user["username"], "user_id": user["id"]})
+    return {"access_token": token, "token_type": "bearer", "username": user["username"]}
+
+
+@app.get("/history")
+async def get_history(current_user: Optional[str] = Depends(get_current_user)):
+    db = get_db()
+    if current_user:
+        rows = db.cursor().execute(
+            """SELECT p.id, p.filename, p.detections_count, p.detections_json, p.timestamp, COALESCE(u.username, 'Guest') as username
+               FROM predictions p
+               LEFT JOIN users u ON p.user_id = u.id
+               WHERE u.username = ?
+               ORDER BY p.timestamp DESC LIMIT 30""",
+            (current_user,)
+        ).fetchall()
+    else:
+        rows = db.cursor().execute(
+            """SELECT p.id, p.filename, p.detections_count, p.detections_json, p.timestamp, COALESCE(u.username, 'Guest') as username
+               FROM predictions p
+               LEFT JOIN users u ON p.user_id = u.id
+               ORDER BY p.timestamp DESC LIMIT 30"""
+        ).fetchall()
+    db.close()
+    return [dict(r) for r in rows]
+
+
+@app.get("/db")
+async def view_database_tables():
+    """Endpoint to inspect all database tables and records directly in browser/output."""
+    db = get_db()
+    cur = db.cursor()
+    cur.execute("SELECT name FROM sqlite_master WHERE type='table';")
+    tables = [row['name'] for row in cur.fetchall() if not row['name'].startswith('sqlite_')]
+    
+    result = {}
+    for table in tables:
+        cur.execute(f"SELECT * FROM {table};")
+        rows = cur.fetchall()
+        result[table] = [dict(r) for r in rows]
+    db.close()
+    return JSONResponse(content={"database": DB_PATH, "tables": result})
+
+
+# ===========================
+# AI Chatbot (Gemini + Offline Fallback)
+# ===========================
+def generate_offline_reply(message: str, context: Optional[str] = "") -> str:
+    msg_lower = message.lower()
+    ctx = context.strip() if context else ""
+    
+    matched_disease = None
+    if ctx and ctx in MEDICINE_KNOWLEDGEBASE:
+        matched_disease = ctx
+    else:
+        for disease_name in MEDICINE_KNOWLEDGEBASE.keys():
+            if disease_name.lower() in msg_lower:
+                matched_disease = disease_name
+                break
+                
+    if matched_disease:
+        info = MEDICINE_KNOWLEDGEBASE[matched_disease]
+        steps_str = "\n".join([f"• {s}" for s in info.get("steps", [])])
+        return (
+            f"🌱 **{matched_disease} Guide (Offline Mode)**\n\n"
+            f"• **Severity:** {info.get('severity')}\n"
+            f"• **Chemical Treatment:** {info.get('chemical_medicine')}\n"
+            f"• **Organic Treatment:** {info.get('organic_medicine')}\n"
+            f"• **Tank Dosage:** {info.get('tank_dose')}\n"
+            f"• **Drone Dosage:** {info.get('drone_dose')}\n"
+            f"• **Estimated Price:** {info.get('price')}\n\n"
+            f"**Recommended Steps:**\n{steps_str}\n\n"
+            f"💡 *Tip: To enable live Google Gemini AI, set `GEMINI_API_KEY=your_key` in `.env` file in the backend directory.*"
         )
-    return JSONResponse(
-        {"error": "service-worker.js not found"},
-        status_code=404
+
+    if any(w in msg_lower for w in ["hi", "hello", "vanakkam", "hey", "who are you", "leafscout", "assist", "வணக்கம்", "ஹாய்", "enna", "pandarthu", "pandrathu", "epdi", "help", "how", "what to do", "solu", "சொல்லு", "வேலை"]):
+        return (
+            "🌿 **LeafScout Assistant - பயன்பாட்டு வழிகாட்டி (Guide):**\n\n"
+            "1️⃣ **இலை போட்டோ ஸ்கேன் செய்ய (Scan Leaf):**\n"
+            "   பயிரின் பாதிக்கப்பட்ட இலையை போட்டோ எடுத்து அல்லது Upload செய்து **Scan Plant Leaf** கிளிக் செய்யுங்கள். நோய் கண்டறியப்பட்டு மருந்து விவரங்கள் வரும்!\n\n"
+            "2️⃣ **நோய்கள் & மருந்துகள் பற்றி கேட்க (Ask Diseases):**\n"
+            "   *Cassava Mosaic*, *Cassava Root Rot*, *Corn Brown Spots*, *Tomato Yellow Virus* போன்ற எந்த நோய் பற்றியும் நேரடியாகக் கேட்கலாம்.\n\n"
+            "3️⃣ **Live Gemini AI வசதிக்கு (Live AI Chat):**\n"
+            "   [Google AI Studio](https://aistudio.google.com/app/apikey) மூலம் இலவச API Key எடுத்து `backend/.env` கோப்பில் `GEMINI_API_KEY=your_key` எனச் சேர்த்து சேமிக்கவும்."
+        )
+
+    if any(w in msg_lower for w in ["fertilizer", "manure", "organic", "neem", "panchagavya", "pest", "disease", "உரம்", "மருந்து", "பூச்சி", "நோய்", "மருந்துகள்"]):
+        return (
+            "🌾 **General Organic Crop Care Tips / இயற்கை விவசாய குறிப்புகள்:**\n"
+            "1. **Neem Oil (10,000 PPM):** Organic spray (5ml/L) against sucking pests like whiteflies & aphids.\n"
+            "2. **Pseudomonas fluorescens / Trichoderma:** Bio-control agents effective against fungal & bacterial wilts.\n"
+            "3. **Panchagavya:** 3% foliar spray boosts plant immunity and growth.\n\n"
+            "💡 *Set `GEMINI_API_KEY` in `.env` for personalized Gemini AI suggestions.*"
+        )
+
+    available = ", ".join(list(MEDICINE_KNOWLEDGEBASE.keys()))
+    return (
+        f"🤖 **LeafScout Assistant (Offline Mode)**\n\n"
+        f"I received your query: \"{message}\"\n\n"
+        f"Currently `GEMINI_API_KEY` is not configured in `backend/.env` file.\n\n"
+        f"**Diseases in Knowledgebase:**\n{available}\n\n"
+        f"⚙️ **How to enable Google Gemini AI Chatbot:**\n"
+        f"1. Get a free API key from [Google AI Studio](https://aistudio.google.com/app/apikey).\n"
+        f"2. Open `backend/.env` file.\n"
+        f"3. Set `GEMINI_API_KEY=your_key_here`\n"
+        f"4. Save the file and send your chat message again!"
     )
 
+
+@app.post("/chat")
+async def chat(req: ChatRequest):
+    load_env_file()
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+
+    if not api_key:
+        reply = generate_offline_reply(req.message, req.context)
+        return JSONResponse({"reply": reply})
+
+    system_prompt = (
+        "You are LeafScout AI, an expert agricultural assistant specializing in plant diseases, "
+        "crop health management, organic and chemical treatments, dosage guidelines, and Indian farming practices. "
+        "Be concise, practical, and helpful. Respond in the same language the user writes (Tamil or English)."
+    )
+
+    if req.context and req.context.strip():
+        system_prompt += f"\n\nCurrent scan context — diseases detected in this session: {req.context}. "
+        system_prompt += "When relevant, tailor advice to these specific diseases."
+
+    payload = {
+        "contents": [
+            {
+                "role": "user",
+                "parts": [{"text": f"{system_prompt}\n\nUser question: {req.message}"}]
+            }
+        ],
+        "generationConfig": {
+            "maxOutputTokens": 4096,
+            "temperature": 0.7,
+            "topP": 0.9
+        }
+    }
+
+    try:
+        models = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash", "gemini-flash-latest"]
+        reply = None
+        
+        for model_name in models:
+            resp = http_requests.post(
+                f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}",
+                json=payload,
+                timeout=20
+            )
+            data = resp.json()
+            if resp.status_code == 200:
+                reply = (
+                    data.get("candidates", [{}])[0]
+                        .get("content", {})
+                        .get("parts", [{}])[0]
+                        .get("text", "Sorry, I could not generate a response. Please try again.")
+                )
+                break
+        
+        if not reply:
+            offline_info = generate_offline_reply(req.message, req.context)
+            reply = f"⚠️ Gemini API Error: Using Offline Assistant:\n\n{offline_info}"
+    except Exception as e:
+        reply = generate_offline_reply(req.message, req.context)
+
+    return {"reply": reply}
+
+
+# ===========================
+# Medicine Knowledgebase
+# ===========================
 MEDICINE_KNOWLEDGEBASE = {
     "Cassava Bacterial Blight": {
         "severity": "High",
@@ -451,9 +732,7 @@ MEDICINE_KNOWLEDGEBASE = {
 # ===========================
 @app.get("/classes")
 def get_classes():
-    return {
-        "classes": list(model.names.values())
-    }
+    return {"classes": list(model.names.values())}
 
 # ===========================
 # Get Medicine Knowledgebase
@@ -466,42 +745,30 @@ def get_medicines():
 # Prediction API
 # ===========================
 @app.post("/predict")
-async def predict(file: UploadFile = File(...)):
-
+async def predict(
+    file: UploadFile = File(...),
+    current_user: Optional[str] = Depends(get_current_user)
+):
     if not file.content_type.startswith("image/"):
-        raise HTTPException(
-            status_code=400,
-            detail="Uploaded file must be an image."
-        )
+        raise HTTPException(status_code=400, detail="Uploaded file must be an image.")
 
     contents = await file.read()
 
     try:
         image = Image.open(io.BytesIO(contents)).convert("RGB")
-    except:
-        raise HTTPException(
-            status_code=400,
-            detail="Invalid image."
-        )
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid image.")
 
-    results = model.predict(
-        image,
-        conf=CONF_THRESHOLD,
-        verbose=False
-    )
-
-    result = results[0]
+    results = model.predict(image, conf=CONF_THRESHOLD, verbose=False)
+    result  = results[0]
 
     detections = []
-
     for box in result.boxes:
-
-        cls_id = int(box.cls[0])
-        conf = float(box.conf[0])
-
+        cls_id     = int(box.cls[0])
+        conf       = float(box.conf[0])
         x1, y1, x2, y2 = box.xyxy[0].tolist()
-
         class_name = model.names[cls_id]
+
         treatment_info = MEDICINE_KNOWLEDGEBASE.get(class_name, {
             "severity": "Unknown",
             "chemical_medicine": "Copper Oxychloride or Mancozeb",
@@ -513,36 +780,45 @@ async def predict(file: UploadFile = File(...)):
         })
 
         detections.append({
-
-            "class_id": cls_id,
-
+            "class_id":   cls_id,
             "class_name": class_name,
-
             "confidence": round(conf, 4),
-
-            "treatment": treatment_info,
-
+            "treatment":  treatment_info,
             "bbox": {
                 "x1": round(x1, 2),
                 "y1": round(y1, 2),
                 "x2": round(x2, 2),
                 "y2": round(y2, 2)
             }
-
         })
 
+    # Save prediction history to Database
+    if detections:
+        try:
+            db = get_db()
+            user_id = None
+            if current_user:
+                user_row = db.cursor().execute(
+                    "SELECT id FROM users WHERE username = ?", (current_user,)
+                ).fetchone()
+                if user_row:
+                    user_id = user_row["id"]
+
+            db.cursor().execute(
+                "INSERT INTO predictions (user_id, filename, detections_count, detections_json) VALUES (?, ?, ?, ?)",
+                (user_id, file.filename, len(detections), json.dumps(detections))
+            )
+            db.commit()
+            db.close()
+        except Exception as err:
+            print("❌ DB Save error:", err)
+
     return JSONResponse({
-
-        "filename": file.filename,
-
-        "image_width": image.width,
-
-        "image_height": image.height,
-
+        "filename":         file.filename,
+        "image_width":      image.width,
+        "image_height":     image.height,
         "detections_count": len(detections),
-
-        "detections": detections
-
+        "detections":       detections
     })
 
 # ===========================

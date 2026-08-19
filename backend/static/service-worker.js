@@ -1,5 +1,5 @@
 // service-worker.js - LeafScout Network-First Cache Strategy
-const CACHE_NAME = "leafscout-v3";
+const CACHE_NAME = "leafscout-v4";
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();

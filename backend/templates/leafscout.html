@@ -780,6 +780,674 @@
     font-size: 11px;
     color: var(--text-dim);
   }
+
+  /* ============================
+     HEADER AUTH CONTROLS
+     ============================ */
+  .header-auth-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-auth-login {
+    padding: 7px 14px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    border: none;
+    border-radius: var(--radius-md);
+    color: #060B08;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 8px var(--primary-glow);
+    white-space: nowrap;
+  }
+
+  .btn-auth-login:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px var(--primary-glow);
+  }
+
+  .btn-db-viewer {
+    padding: 6px 12px;
+    background: rgba(59, 130, 246, 0.15);
+    border: 1px solid rgba(59, 130, 246, 0.4);
+    border-radius: var(--radius-md);
+    color: #93C5FD;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 600;
+    font-size: 11.5px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .btn-db-viewer:hover {
+    background: rgba(59, 130, 246, 0.3);
+    border-color: #60A5FA;
+    color: #FFFFFF;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 10px rgba(59, 130, 246, 0.3);
+  }
+
+  .btn-db-refresh {
+    padding: 5px 10px;
+    background: rgba(16, 185, 129, 0.2);
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    border-radius: 6px;
+    color: var(--primary-light);
+    font-family: 'Outfit', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .btn-db-refresh:hover {
+    background: var(--primary);
+    color: #060B08;
+  }
+
+  .user-menu {
+    display: none;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .user-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    border-radius: var(--radius-md);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--primary-light);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    max-width: 110px;
+    overflow: hidden;
+  }
+
+  .user-badge:hover { background: rgba(16, 185, 129, 0.22); }
+
+  .user-badge svg {
+    width: 12px;
+    height: 12px;
+    fill: currentColor;
+    flex-shrink: 0;
+  }
+
+  #usernameDisplay {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .btn-logout {
+    padding: 5px 9px;
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.25);
+    border-radius: var(--radius-sm);
+    color: #FCA5A5;
+    font-size: 11px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .btn-logout:hover { background: rgba(239, 68, 68, 0.25); }
+
+  /* ============================
+     MODAL BASE STYLES
+     ============================ */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal-overlay.open {
+    display: flex;
+    animation: fadeIn 0.2s ease;
+  }
+
+  .modal-card {
+    background: rgba(10, 18, 13, 0.98);
+    border: 1px solid var(--border-glass-active);
+    border-radius: var(--radius-xl);
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.65);
+    animation: slideUpModal 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+    overflow: hidden;
+  }
+
+  @keyframes slideUpModal {
+    from { opacity: 0; transform: translateY(28px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0)    scale(1);    }
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    color: var(--text-dim);
+    cursor: pointer;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    z-index: 2;
+  }
+
+  .modal-close:hover {
+    background: rgba(239, 68, 68, 0.2);
+    border-color: rgba(239, 68, 68, 0.4);
+    color: #FCA5A5;
+  }
+
+  /* ============================
+     AUTH MODAL STYLES
+     ============================ */
+  .auth-modal-card {
+    padding: 28px 24px 24px;
+  }
+
+  .auth-logo {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .auth-logo-icon {
+    font-size: 38px;
+    margin-bottom: 8px;
+    display: block;
+    filter: drop-shadow(0 0 12px rgba(16,185,129,0.5));
+  }
+
+  .auth-logo h2 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #FFFFFF, var(--primary-light));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 4px;
+  }
+
+  .auth-logo p {
+    font-size: 12.5px;
+    color: var(--text-dim);
+  }
+
+  .auth-tabs {
+    margin-bottom: 20px !important;
+  }
+
+  .auth-field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+
+  .auth-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+    margin-top: 6px;
+  }
+
+  .auth-input {
+    width: 100%;
+    padding: 11px 14px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-md);
+    color: var(--text-main);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: all 0.2s ease;
+  }
+
+  .auth-input:focus {
+    border-color: var(--primary);
+    background: rgba(16, 185, 129, 0.06);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+  }
+
+  .auth-input::placeholder { color: rgba(156, 163, 175, 0.45); }
+
+  .auth-msg {
+    margin-top: 12px;
+    font-size: 13px;
+    text-align: center;
+    min-height: 18px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 500;
+    border-radius: var(--radius-sm);
+    padding: 2px 0;
+  }
+
+  .auth-msg.error   { color: #FCA5A5; }
+  .auth-msg.success { color: var(--primary-light); }
+
+  /* ============================
+     HISTORY MODAL STYLES
+     ============================ */
+  .history-modal-card {
+    max-width: 480px;
+    max-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 20px 14px;
+    border-bottom: 1px solid var(--border-glass);
+    flex-shrink: 0;
+  }
+
+  .modal-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .modal-close-inline {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    color: var(--text-dim);
+    cursor: pointer;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+  }
+
+  .modal-close-inline:hover {
+    background: rgba(239,68,68,0.2);
+    border-color: rgba(239,68,68,0.4);
+    color: #FCA5A5;
+  }
+
+  .history-list {
+    overflow-y: auto;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+  }
+
+  .history-list::-webkit-scrollbar { width: 4px; }
+  .history-list::-webkit-scrollbar-track { background: transparent; }
+  .history-list::-webkit-scrollbar-thumb { background: var(--border-glass); border-radius: 2px; }
+
+  .history-card {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-md);
+    padding: 13px 15px;
+    transition: all 0.2s ease;
+  }
+
+  .history-card:hover {
+    border-color: var(--border-glass-active);
+    background: rgba(16, 185, 129, 0.05);
+  }
+
+  .history-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 5px;
+    gap: 8px;
+  }
+
+  .history-filename {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--primary-light);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 55%;
+  }
+
+  .history-date {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--text-dim);
+    white-space: nowrap;
+  }
+
+  .history-disease {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-main);
+    margin-bottom: 4px;
+    line-height: 1.4;
+  }
+
+  .history-count {
+    font-size: 11.5px;
+    color: var(--text-dim);
+  }
+
+  .history-loading, .history-empty {
+    text-align: center;
+    padding: 32px 20px;
+    color: var(--text-dim);
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+
+  /* ============================
+     CHAT FAB & PANEL STYLES
+     ============================ */
+  #chatFab {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    border: none;
+    cursor: pointer;
+    font-size: 26px;
+    box-shadow: 0 8px 28px rgba(16, 185, 129, 0.45);
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+
+  #chatFab:hover {
+    transform: translateY(-3px) scale(1.06);
+    box-shadow: 0 14px 34px rgba(16, 185, 129, 0.55);
+  }
+
+  #chatFab.active {
+    background: rgba(20, 35, 26, 0.96);
+    border: 1px solid var(--border-glass-active);
+    box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+    font-size: 20px;
+  }
+
+  #chatPanel {
+    position: fixed;
+    bottom: 92px;
+    right: 24px;
+    width: 360px;
+    max-width: calc(100vw - 32px);
+    height: 490px;
+    max-height: calc(100vh - 120px);
+    background: rgba(8, 14, 11, 0.98);
+    border: 1px solid var(--border-glass-active);
+    border-radius: var(--radius-xl);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+    display: flex;
+    flex-direction: column;
+    z-index: 899;
+    overflow: hidden;
+    transform: translateY(22px) scale(0.95);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  #chatPanel.open {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .chat-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    background: linear-gradient(135deg, rgba(16,185,129,0.12), rgba(16,185,129,0.04));
+    border-bottom: 1px solid var(--border-glass);
+    flex-shrink: 0;
+  }
+
+  .chat-header-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .chat-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    box-shadow: 0 0 12px var(--primary-glow);
+    flex-shrink: 0;
+  }
+
+  .chat-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .chat-subtitle {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--primary-light);
+  }
+
+  .chat-close-btn {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+    color: var(--text-dim);
+    cursor: pointer;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+  }
+
+  .chat-close-btn:hover {
+    background: rgba(239,68,68,0.2);
+    border-color: rgba(239,68,68,0.4);
+    color: #FCA5A5;
+  }
+
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    scroll-behavior: smooth;
+  }
+
+  .chat-messages::-webkit-scrollbar { width: 3px; }
+  .chat-messages::-webkit-scrollbar-track { background: transparent; }
+  .chat-messages::-webkit-scrollbar-thumb { background: var(--border-glass); border-radius: 2px; }
+
+  .chat-msg {
+    display: flex;
+    max-width: 88%;
+  }
+
+  .chat-msg.user {
+    align-self: flex-end;
+    flex-direction: row-reverse;
+  }
+
+  .chat-msg.bot {
+    align-self: flex-start;
+  }
+
+  .chat-bubble {
+    padding: 10px 14px;
+    border-radius: 18px;
+    font-size: 13px;
+    line-height: 1.55;
+    word-break: break-word;
+  }
+
+  .chat-msg.user .chat-bubble {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #060B08;
+    font-weight: 500;
+    border-bottom-right-radius: 5px;
+  }
+
+  .chat-msg.bot .chat-bubble {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border-glass);
+    color: var(--text-main);
+    border-bottom-left-radius: 5px;
+  }
+
+  .chat-bubble.typing {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 13px 16px;
+  }
+
+  .chat-bubble.typing span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--primary-light);
+    animation: typingBounce 1.2s ease infinite;
+  }
+
+  .chat-bubble.typing span:nth-child(2) { animation-delay: 0.18s; }
+  .chat-bubble.typing span:nth-child(3) { animation-delay: 0.36s; }
+
+  @keyframes typingBounce {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.35; }
+    30% { transform: translateY(-7px); opacity: 1; }
+  }
+
+  .chat-input-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-top: 1px solid var(--border-glass);
+    background: rgba(6, 11, 8, 0.9);
+    flex-shrink: 0;
+  }
+
+  .chat-input {
+    flex: 1;
+    padding: 10px 14px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border-glass);
+    border-radius: 20px;
+    color: var(--text-main);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 13px;
+    outline: none;
+    transition: all 0.2s ease;
+  }
+
+  .chat-input:focus {
+    border-color: var(--primary);
+    background: rgba(16, 185, 129, 0.06);
+  }
+
+  .chat-input::placeholder { color: rgba(156, 163, 175, 0.45); }
+
+  .chat-send-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+    box-shadow: 0 3px 10px var(--primary-glow);
+  }
+
+  .chat-send-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 5px 16px var(--primary-glow);
+  }
+
+  .chat-send-btn svg {
+    width: 15px;
+    height: 15px;
+    fill: #060B08;
+  }
+
+  .chat-context-notice {
+    margin: 0 14px 10px;
+    padding: 8px 12px;
+    background: rgba(16, 185, 129, 0.08);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    border-radius: var(--radius-sm);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--primary-light);
+    display: none;
+  }
+
+  .chat-context-notice.visible { display: block; }
 </style>
 </head>
 <body>
@@ -798,9 +1466,20 @@
         <p>AI Crop Health Scanner</p>
       </div>
     </div>
-    <div class="status-badge">
-      <span class="status-pulse"></span>
-      YOLOv8 Active
+    <div class="header-auth-group">
+      <div class="status-badge">
+        <span class="status-pulse"></span>
+        YOLOv8
+      </div>
+      <button class="btn-db-viewer" onclick="openDbViewerModal()" title="View SQLite Database Records">🗄️ View DB</button>
+      <button class="btn-auth-login" id="authBtn" onclick="openAuthModal('login')">Sign In</button>
+      <div class="user-menu" id="userMenu">
+        <div class="user-badge" id="userBadge" onclick="loadHistory()" title="View your scan history">
+          <svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+          <span id="usernameDisplay"></span>
+        </div>
+        <button class="btn-logout" onclick="doLogout()">Logout</button>
+      </div>
     </div>
   </header>
 
@@ -922,6 +1601,104 @@
   </footer>
 </div>
 
+<!-- ===================== AUTH MODAL ===================== -->
+<div id="authModal" class="modal-overlay" onclick="if(event.target===this)closeAuthModal()">
+  <div class="modal-card auth-modal-card">
+    <button class="modal-close" onclick="closeAuthModal()">✕</button>
+    <div class="auth-logo">
+      <span class="auth-logo-icon">🌿</span>
+      <h2>LeafScout Account</h2>
+      <p>Sign in to track your scan history &amp; unlock features</p>
+    </div>
+    <div class="tabs auth-tabs">
+      <button class="tabbtn active" id="authTabLogin" type="button" onclick="switchAuthTab('login')">Sign In</button>
+      <button class="tabbtn" id="authTabRegister" type="button" onclick="switchAuthTab('register')">Create Account</button>
+    </div>
+    <!-- Login Pane -->
+    <div id="authLoginPane">
+      <div class="auth-field-group">
+        <label class="auth-label" for="loginUsername">Username</label>
+        <input class="auth-input" type="text" id="loginUsername" placeholder="Enter your username" autocomplete="username">
+        <label class="auth-label" for="loginPassword">Password</label>
+        <input class="auth-input" type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <button class="btn-primary" id="authLoginBtn" type="button" onclick="doLogin()"
+        style="margin-top:4px;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M11 7L9.6 8.4l2.6 2.6H2v2h10.2l-2.6 2.6L11 17l5-5-5-5zm9 12h-8v2h8c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-8v2h8v14z"/></svg>
+        Sign In
+      </button>
+    </div>
+    <!-- Register Pane -->
+    <div id="authRegisterPane" style="display:none">
+      <div class="auth-field-group">
+        <label class="auth-label" for="regUsername">Username</label>
+        <input class="auth-input" type="text" id="regUsername" placeholder="Choose a username (3+ chars)" autocomplete="username">
+        <label class="auth-label" for="regPassword">Password</label>
+        <input class="auth-input" type="password" id="regPassword" placeholder="At least 6 characters" autocomplete="new-password">
+        <label class="auth-label" for="regPassword2">Confirm Password</label>
+        <input class="auth-input" type="password" id="regPassword2" placeholder="Confirm your password" autocomplete="new-password" onkeydown="if(event.key==='Enter')doRegister()">
+      </div>
+      <button class="btn-primary" id="authRegisterBtn" type="button" onclick="doRegister()"
+        style="margin-top:4px;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+        Create Account
+      </button>
+    </div>
+    <div id="authMsgBox" class="auth-msg"></div>
+  </div>
+</div>
+
+<!-- =================== HISTORY MODAL =================== -->
+<div id="historyModal" class="modal-overlay" onclick="if(event.target===this)closeHistoryModal()">
+  <div class="modal-card history-modal-card">
+    <div class="modal-header">
+      <h2 class="modal-title">📋 Scan History</h2>
+      <button class="modal-close-inline" onclick="closeHistoryModal()">✕</button>
+    </div>
+    <div id="historyList" class="history-list"></div>
+  </div>
+</div>
+
+<!-- =================== DB VIEWER MODAL =================== -->
+<div id="dbViewerModal" class="modal-overlay" onclick="if(event.target===this)closeDbViewerModal()">
+  <div class="modal-card history-modal-card" style="max-width: 820px; width: 95%;">
+    <div class="modal-header">
+      <h2 class="modal-title">🗄️ Database Inspector</h2>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <button onclick="loadDbViewer()" class="btn-db-refresh">🔄 Refresh DB</button>
+        <button class="modal-close-inline" onclick="closeDbViewerModal()">✕</button>
+      </div>
+    </div>
+    <div id="dbViewerContent" class="history-list" style="max-height: 70vh; overflow-y: auto;">
+      <div class="history-loading">⏳ Loading database tables...</div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= CHAT FAB + PANEL ================= -->
+<button id="chatFab" onclick="toggleChat()" title="Chat with LeafScout AI Assistant">🌿</button>
+
+<div id="chatPanel">
+  <div class="chat-header">
+    <div class="chat-header-info">
+      <div class="chat-avatar">🤖</div>
+      <div>
+        <div class="chat-title">LeafScout AI</div>
+        <div class="chat-subtitle">Plant Disease Expert</div>
+      </div>
+    </div>
+    <button onclick="toggleChat()" class="chat-close-btn">✕</button>
+  </div>
+  <div id="chatContextBanner" class="chat-context-notice"></div>
+  <div id="chatMessages" class="chat-messages"></div>
+  <div class="chat-input-row">
+    <input type="text" id="chatInput" class="chat-input" placeholder="Ask about plant diseases...">
+    <button onclick="sendChat()" class="chat-send-btn" title="Send">
+      <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+    </button>
+  </div>
+</div>
+
 <canvas id="hiddenCanvas" style="display:none;"></canvas>
 
 <script>
@@ -981,6 +1758,256 @@ var TREATMENTS = {
   "Tomato leaf yellow virus":  { medicine: "Imidacloprid 17.8% SL (whitefly vector control)", price: "Rs 280/100ml", tank: "0.3 ml per litre water", drone: "-",
     steps: ["Spray imidacloprid to control the whitefly vector", "Remove severely infected plants to reduce spread", "Use yellow sticky traps to monitor whitefly levels"] }
 };
+
+// ===========================
+// Auth State Management
+// ===========================
+var authToken    = localStorage.getItem('leafscout_token')    || null;
+var authUsername = localStorage.getItem('leafscout_username') || null;
+
+function updateHeaderAuthUI() {
+  var btn    = document.getElementById('authBtn');
+  var menu   = document.getElementById('userMenu');
+  var nameEl = document.getElementById('usernameDisplay');
+  if (authToken && authUsername) {
+    if (btn)    btn.style.display = 'none';
+    if (menu)   menu.style.display = 'flex';
+    if (nameEl) nameEl.textContent = authUsername;
+  } else {
+    if (btn)  btn.style.display  = '';
+    if (menu) menu.style.display = 'none';
+  }
+}
+
+function openAuthModal(tab) {
+  document.getElementById('authModal').classList.add('open');
+  switchAuthTab(tab || 'login');
+}
+
+function closeAuthModal() {
+  document.getElementById('authModal').classList.remove('open');
+  clearAuthForms();
+}
+
+function switchAuthTab(tab) {
+  document.getElementById('authLoginPane').style.display    = tab === 'login' ? 'block' : 'none';
+  document.getElementById('authRegisterPane').style.display = tab === 'register' ? 'block' : 'none';
+  document.getElementById('authTabLogin').classList.toggle('active', tab === 'login');
+  document.getElementById('authTabRegister').classList.toggle('active', tab === 'register');
+  document.getElementById('authMsgBox').textContent = '';
+  document.getElementById('authMsgBox').className = 'auth-msg';
+}
+
+function clearAuthForms() {
+  ['loginUsername','loginPassword','regUsername','regPassword','regPassword2'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  var m = document.getElementById('authMsgBox');
+  if (m) { m.textContent = ''; m.className = 'auth-msg'; }
+}
+
+function setAuthMsg(text, type) {
+  var m = document.getElementById('authMsgBox');
+  m.textContent = text;
+  m.className = 'auth-msg ' + (type || '');
+}
+
+function doLogin() {
+  var username = document.getElementById('loginUsername').value.trim();
+  var password = document.getElementById('loginPassword').value;
+  if (!username || !password) { setAuthMsg('Please enter your username and password.', 'error'); return; }
+  var btn = document.getElementById('authLoginBtn');
+  btn.disabled = true; btn.querySelector('svg').style.display = 'none';
+  var btnText = btn.childNodes[btn.childNodes.length - 1];
+  btnText.textContent = ' Signing In...';
+  var form = new URLSearchParams();
+  form.append('username', username);
+  form.append('password', password);
+  fetch('/login', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: form.toString() })
+  .then(function(r) { return r.json().then(function(d) { return { ok: r.ok, data: d }; }); })
+  .then(function(result) {
+    btn.disabled = false; btn.querySelector('svg').style.display = ''; btnText.textContent = ' Sign In';
+    if (result.ok) {
+      authToken    = result.data.access_token;
+      authUsername = result.data.username;
+      localStorage.setItem('leafscout_token', authToken);
+      localStorage.setItem('leafscout_username', authUsername);
+      updateHeaderAuthUI();
+      closeAuthModal();
+    } else {
+      setAuthMsg(result.data.detail || 'Login failed. Check your credentials.', 'error');
+    }
+  })
+  .catch(function() {
+    btn.disabled = false; btn.querySelector('svg').style.display = ''; btnText.textContent = ' Sign In';
+    setAuthMsg('Network error. Please try again.', 'error');
+  });
+}
+
+function doLoginWith(username, password) {
+  var form = new URLSearchParams();
+  form.append('username', username);
+  form.append('password', password);
+  fetch('/login', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: form.toString() })
+  .then(function(r) { return r.json().then(function(d) { return { ok: r.ok, data: d }; }); })
+  .then(function(result) {
+    if (result.ok) {
+      authToken    = result.data.access_token;
+      authUsername = result.data.username;
+      localStorage.setItem('leafscout_token', authToken);
+      localStorage.setItem('leafscout_username', authUsername);
+      updateHeaderAuthUI();
+      closeAuthModal();
+    } else {
+      setAuthMsg(result.data.detail || 'Auto-login failed. Please sign in manually.', 'error');
+      switchAuthTab('login');
+    }
+  })
+  .catch(function() { setAuthMsg('Network error during login.', 'error'); });
+}
+
+function doRegister() {
+  var username  = document.getElementById('regUsername').value.trim();
+  var password  = document.getElementById('regPassword').value;
+  var password2 = document.getElementById('regPassword2').value;
+  if (!username || !password) { setAuthMsg('Please fill in all fields.', 'error'); return; }
+  if (password !== password2)  { setAuthMsg('Passwords do not match.', 'error'); return; }
+  var btn = document.getElementById('authRegisterBtn');
+  btn.disabled = true; btn.querySelector('svg').style.display = 'none';
+  var btnText = btn.childNodes[btn.childNodes.length - 1];
+  btnText.textContent = ' Creating Account...';
+  fetch('/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: username, password: password }) })
+  .then(function(r) { return r.json().then(function(d) { return { ok: r.ok, data: d }; }); })
+  .then(function(result) {
+    btn.disabled = false; btn.querySelector('svg').style.display = ''; btnText.textContent = ' Create Account';
+    if (result.ok) {
+      setAuthMsg('✅ Account created! Signing you in...', 'success');
+      setTimeout(function() { doLoginWith(username, password); }, 850);
+    } else {
+      setAuthMsg(result.data.detail || 'Registration failed.', 'error');
+    }
+  })
+  .catch(function() {
+    btn.disabled = false; btn.querySelector('svg').style.display = ''; btnText.textContent = ' Create Account';
+    setAuthMsg('Network error. Please try again.', 'error');
+  });
+}
+
+function doLogout() {
+  authToken = null; authUsername = null;
+  localStorage.removeItem('leafscout_token');
+  localStorage.removeItem('leafscout_username');
+  updateHeaderAuthUI();
+}
+
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function loadHistory() {
+  document.getElementById('historyModal').classList.add('open');
+  document.getElementById('historyList').innerHTML = '<div class="history-loading">⏳ Loading scan history...</div>';
+  var headers = {};
+  if (authToken) { headers['Authorization'] = 'Bearer ' + authToken; }
+  fetch('/history', { headers: headers })
+  .then(function(r) { return r.json(); })
+  .then(function(items) {
+    if (!Array.isArray(items) || !items.length) {
+      document.getElementById('historyList').innerHTML = '<div class="history-empty">🌱 No scans recorded in database yet.<br>Analyze a leaf to get started!</div>';
+      return;
+    }
+    var html = items.map(function(item) {
+      var dets = [];
+      try { dets = JSON.parse(item.detections_json); } catch(e) {}
+      var diseaseNames = dets.map(function(d) { return escHtml(d.class_name); }).join(', ') || 'No diseases detected';
+      var ts = item.timestamp ? new Date(item.timestamp).toLocaleString() : '';
+      var userTag = item.username ? ' <span style="font-size:10px; color:var(--primary-light); background:rgba(16,185,129,0.15); padding:1px 6px; border-radius:4px;">👤 ' + escHtml(item.username) + '</span>' : '';
+      return '<div class="history-card">' +
+        '<div class="history-card-header">' +
+          '<span class="history-filename">' + escHtml(item.filename || 'Image') + userTag + '</span>' +
+          '<span class="history-date">'     + ts + '</span>' +
+        '</div>' +
+        '<div class="history-disease">' + diseaseNames + '</div>' +
+        '<div class="history-count">'   + item.detections_count + ' detection(s)</div>' +
+      '</div>';
+    }).join('');
+    document.getElementById('historyList').innerHTML = html;
+  })
+  .catch(function(err) {
+    document.getElementById('historyList').innerHTML = '<div class="history-empty">⚠️ Failed to load history: ' + escHtml(err.message) + '</div>';
+  });
+}
+
+function closeHistoryModal() {
+  document.getElementById('historyModal').classList.remove('open');
+}
+
+function openDbViewerModal() {
+  document.getElementById('dbViewerModal').classList.add('open');
+  loadDbViewer();
+}
+
+function closeDbViewerModal() {
+  document.getElementById('dbViewerModal').classList.remove('open');
+}
+
+function loadDbViewer() {
+  var container = document.getElementById('dbViewerContent');
+  container.innerHTML = '<div class="history-loading">⏳ Fetching database tables...</div>';
+  
+  fetch('/db')
+  .then(function(r) { return r.json(); })
+  .then(function(data) {
+    if (!data || !data.tables) {
+      container.innerHTML = '<div class="history-empty">⚠️ Database is empty or unreadable.</div>';
+      return;
+    }
+    var html = '<div style="display:flex; flex-direction:column; gap:16px;">';
+    for (var tableName in data.tables) {
+      var rows = data.tables[tableName];
+      html += '<div style="background:rgba(10,18,13,0.7); border:1px solid var(--border-glass); border-radius:12px; padding:14px;">' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">' +
+          '<h3 style="color:var(--primary-light); font-family:\'Outfit\',sans-serif; font-size:14px; margin:0;">📌 Table: <strong style="color:#FFF;">' + escHtml(tableName.toUpperCase()) + '</strong></h3>' +
+          '<span style="font-size:11px; background:rgba(16,185,129,0.15); color:var(--primary-light); padding:3px 8px; border-radius:10px;">' + rows.length + ' Record(s)</span>' +
+        '</div>';
+      if (!rows || !rows.length) {
+        html += '<div style="color:var(--text-dim); font-size:12px;">(No rows present)</div>';
+      } else {
+        var cols = Object.keys(rows[0]);
+        html += '<div style="overflow-x:auto;"><table style="width:100%; border-collapse:collapse; font-size:11.5px; font-family:\'JetBrains Mono\',monospace;">';
+        html += '<tr style="background:rgba(255,255,255,0.06); border-bottom:1px solid var(--border-glass);">';
+        cols.forEach(function(c) {
+          html += '<th style="padding:8px 10px; text-align:left; color:var(--text-sub); font-weight:600;">' + escHtml(c) + '</th>';
+        });
+        html += '</tr>';
+        rows.forEach(function(row) {
+          html += '<tr style="border-bottom:1px solid rgba(255,255,255,0.04);">';
+          cols.forEach(function(c) {
+            var val = row[c];
+            var displayVal = val;
+            if (c === 'detections_json' && val) {
+              try {
+                var dList = JSON.parse(val);
+                displayVal = dList.map(function(d){ return d.class_name + ' (' + Math.round(d.confidence*100) + '%)'; }).join(', ');
+              } catch(e) {}
+            }
+            if (val === null || val === undefined) displayVal = '<span style="color:#6B7280;">NULL</span>';
+            html += '<td style="padding:8px 10px; color:var(--text-main); max-width:240px; word-break:break-word; vertical-align:top;">' + escHtml(displayVal) + '</td>';
+          });
+          html += '</tr>';
+        });
+        html += '</table></div>';
+      }
+      html += '</div>';
+    }
+    html += '</div>';
+    container.innerHTML = html;
+  })
+  .catch(function(err) {
+    container.innerHTML = '<div class="history-empty">⚠️ Error loading database: ' + escHtml(err.message) + '</div>';
+  });
+}
 
 var selectedFile = null;
 var cameraStream = null;
@@ -1136,11 +2163,27 @@ btnDetect.onclick = function () {
   var formData = new FormData();
   formData.append('file', selectedFile);
 
-  fetch('/predict', { method: 'POST', body: formData })
+  var predictHeaders = {};
+  if (authToken) predictHeaders['Authorization'] = 'Bearer ' + authToken;
+  fetch('/predict', { method: 'POST', body: formData, headers: predictHeaders })
     .then(function (res) { return res.json(); })
     .then(function (data) {
       statusEl.style.display = 'none';
       btnDetect.disabled = false;
+
+      // Update AI chat context with detected diseases
+      chatContext = (data.detections && data.detections.length > 0)
+        ? data.detections.map(function(d) { return d.class_name; }).join(', ')
+        : '';
+      var banner = document.getElementById('chatContextBanner');
+      if (banner) {
+        if (chatContext) {
+          banner.textContent = '🔬 Context loaded: ' + chatContext;
+          banner.classList.add('visible');
+        } else {
+          banner.classList.remove('visible');
+        }
+      }
 
       // Prepare Output Preview Image & Bounding Box Overlay
       outputPreviewImg.src = inputPreviewImg.src;
@@ -1215,6 +2258,81 @@ btnDetect.onclick = function () {
     });
 };
 
+// ===========================
+// AI Chat Agent
+// ===========================
+var chatOpen     = false;
+var chatContext  = '';
+var chatMessages = [];
+
+function toggleChat() {
+  chatOpen = !chatOpen;
+  var panel  = document.getElementById('chatPanel');
+  var fab    = document.getElementById('chatFab');
+  panel.classList.toggle('open', chatOpen);
+  fab.classList.toggle('active', chatOpen);
+  if (chatOpen && chatMessages.length === 0) {
+    appendBotMsg('🌿 Hi! I\'m LeafScout AI, your expert agricultural assistant.\n\nAsk me about plant diseases, treatments, dosages, or anything related to crop health. After scanning a leaf, I\'ll have full context to give you tailored advice!');
+  }
+  if (chatOpen) {
+    setTimeout(function() { document.getElementById('chatInput').focus(); }, 300);
+  }
+}
+
+function appendBotMsg(text) {
+  chatMessages.push({ role: 'bot', text: text });
+  renderChat();
+}
+
+function renderChat() {
+  var list = document.getElementById('chatMessages');
+  if (!list) return;
+  list.innerHTML = chatMessages.map(function(m) {
+    if (m.typing) {
+      return '<div class="chat-msg bot"><div class="chat-bubble typing"><span></span><span></span><span></span></div></div>';
+    }
+    var safe = m.text
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/\n/g,'<br>');
+    return '<div class="chat-msg ' + m.role + '"><div class="chat-bubble">' + safe + '</div></div>';
+  }).join('');
+  list.scrollTop = list.scrollHeight;
+}
+
+function sendChat() {
+  var input = document.getElementById('chatInput');
+  if (!input) return;
+  var text = input.value.trim();
+  if (!text) return;
+  chatMessages.push({ role: 'user', text: text });
+  input.value = '';
+  chatMessages.push({ typing: true, role: 'bot', text: '' });
+  renderChat();
+  fetch('/chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: text, context: chatContext })
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(data) {
+    chatMessages = chatMessages.filter(function(m) { return !m.typing; });
+    chatMessages.push({ role: 'bot', text: data.reply || 'Sorry, no response received. Please try again.' });
+    renderChat();
+  })
+  .catch(function() {
+    chatMessages = chatMessages.filter(function(m) { return !m.typing; });
+    chatMessages.push({ role: 'bot', text: '⚠️ Could not reach the AI assistant. Please check your internet connection.' });
+    renderChat();
+  });
+}
+
+document.getElementById('chatInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); }
+});
+
+// Initialize auth UI on page load
+updateHeaderAuthUI();
+
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.getRegistrations().then(function(registrations) {
     for (var i = 0; i < registrations.length; i++) {
@@ -1229,7 +2347,7 @@ if ('serviceWorker' in navigator) {
     });
   }
   window.addEventListener('load', function() {
-    navigator.serviceWorker.register('/service-worker.js?v=3').catch(function(){});
+    navigator.serviceWorker.register('/service-worker.js?v=4').catch(function(){});
   });
 }
 </script>
