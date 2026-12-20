@@ -27,8 +27,11 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
-  // Never cache the /predict API - always go to network for fresh results
-  if (event.request.url.includes("/predict")) {
+  if (event.request.method !== "GET") {
+    return;
+  }
+  // Never cache the /predict or /chat API - always go to network for fresh results
+  if (event.request.url.includes("/predict") || event.request.url.includes("/chat")) {
     return;
   }
   event.respondWith(

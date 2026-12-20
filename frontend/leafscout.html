@@ -3,351 +3,1319 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LeafScout</title>
+<title>LeafScout AI — Intelligent Plant Pathology &amp; Agronomy Engine</title>
+<meta name="description" content="Instant plant leaf disease detection, Health Index Gauge, and Personal User Scan Tracking powered by YOLOv8.">
 <link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#0F1712">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#030704">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg: #0F1712; --card: #17211A; --card2: #1E2B22;
-    --moss: #1D9E75; --moss-light: #2BC090;
-    --blight: #F2A65A;
-    --text: #E9F3EC; --text-dim: #9FB5A9; --line: #2A362E;
-    --danger: #E24B4A;
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: #05100A; font-family: 'Inter', sans-serif; color: var(--text); }
-  .app { max-width: 460px; margin: 0 auto; min-height: 100vh; background: var(--bg); }
+:root {
+  --bg: #030704;
+  --bg2: #080f0a;
+  --bg3: #0d1a10;
+  --glass: rgba(11,22,14,0.72);
+  --glass2: rgba(14,28,18,0.88);
+  --p: #10B981;
+  --p2: #34D399;
+  --neon: #00F59B;
+  --pglow: rgba(16,185,129,0.28);
+  --pglow2: rgba(0,245,155,0.14);
+  --border: rgba(52,211,153,0.18);
+  --border2: rgba(52,211,153,0.42);
+  --border3: rgba(0,245,155,0.6);
+  --amber: #F59E0B;
+  --rose: #F43F5E;
+  --blue: #38BDF8;
+  --text: #F0FAF4;
+  --text2: #A7E8C5;
+  --dim: #6B9E85;
+  --r1: 26px;
+  --r2: 18px;
+  --r3: 12px;
+  --r4: 8px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
 
-  header { background: var(--card); padding: 22px 20px; text-align: center; border-bottom: 1px solid var(--line); }
-  header h1 { font-family: 'Fraunces', serif; font-size: 22px; margin: 0; color: var(--moss-light); }
-  header p { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--text-dim); margin: 4px 0 0; }
+body {
+  background: var(--bg);
+  background-image:
+    radial-gradient(ellipse 60% 40% at 12% 8%, rgba(16,185,129,0.13) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 35% at 88% 20%, rgba(6,182,212,0.07) 0%, transparent 50%),
+    radial-gradient(ellipse 70% 50% at 50% 90%, rgba(16,185,129,0.07) 0%, transparent 60%);
+  background-attachment: fixed;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  color: var(--text);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
 
-  main { padding: 20px; }
+body::before {
+  content:'';
+  position:fixed;
+  inset:0;
+  background-image: radial-gradient(rgba(52,211,153,0.045) 1px, transparent 1px);
+  background-size: 30px 30px;
+  pointer-events: none;
+  z-index:0;
+}
 
-  .tabs { display: flex; gap: 4px; background: var(--card); border-radius: 10px; padding: 4px; margin-bottom: 16px; }
-  .tabbtn { flex: 1; padding: 10px; border: none; background: transparent; border-radius: 7px; font-weight: 600; font-size: 13.5px; color: var(--text-dim); cursor: pointer; }
-  .tabbtn.active { background: var(--moss); color: #05100A; }
+/* ===================== LAYOUT ===================== */
+.shell {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px 18px 60px;
+  position: relative;
+  z-index: 1;
+}
 
-  #uploadBox, #cameraBox { display: none; }
-  #uploadBox.show, #cameraBox.show { display: block; }
+/* ===================== HEADER ===================== */
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 22px;
+  background: var(--glass);
+  backdrop-filter: blur(22px);
+  border: 1px solid var(--border);
+  border-radius: var(--r1);
+  box-shadow: 0 16px 40px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.08);
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
 
-  .dropzone {
-    border: 2px dashed var(--moss); border-radius: 14px; padding: 40px 20px;
-    text-align: center; cursor: pointer; background: var(--card);
-  }
-  .dropzone p { margin: 8px 0 0; font-weight: 600; color: var(--moss-light); }
-  .dropzone span { font-size: 12px; color: var(--text-dim); }
-  input[type=file] { display: none; }
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
 
-  video { width: 100%; border-radius: 14px; background: #000; display: block; }
-  .camrow { display: flex; gap: 10px; margin-top: 10px; }
+.brand-logo {
+  width: 46px; height: 46px;
+  border-radius: 14px;
+  background: linear-gradient(135deg,#00F59B 0%,#059669 100%);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 22px var(--pglow);
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+}
+.brand-logo::after {
+  content:'';
+  position:absolute;
+  top:-50%;left:-50%;width:200%;height:200%;
+  background:linear-gradient(60deg,transparent 40%,rgba(255,255,255,0.45) 50%,transparent 60%);
+  animation: shine 4s infinite;
+}
+@keyframes shine {
+  0%{transform:translateX(-120%) rotate(30deg)}
+  35%,100%{transform:translateX(120%) rotate(30deg)}
+}
+.brand-logo svg{width:24px;height:24px;fill:#030704;position:relative;z-index:1}
 
-  #previewBox { display: none; margin-top: 16px; position: relative; }
-  #previewImg { width: 100%; border-radius: 14px; display: block; }
-  #overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+.brand-text h1 {
+  font-family:'Outfit',sans-serif;
+  font-size:20px;font-weight:900;
+  letter-spacing:-0.03em;
+  background:linear-gradient(135deg,#fff 30%,#34D399 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  line-height:1.1;
+}
+.brand-sub {
+  display:flex;align-items:center;gap:6px;margin-top:3px;
+}
+.brand-sub span {
+  font-family:'JetBrains Mono',monospace;
+  font-size:9.5px;color:var(--p2);letter-spacing:0.08em;text-transform:uppercase;
+}
+.dot-live {
+  width:6px;height:6px;border-radius:50%;
+  background:var(--neon);box-shadow:0 0 8px var(--neon);
+  animation:blink 1.8s infinite;
+}
+@keyframes blink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(1.5)}}
 
-  button.primary {
-    width: 100%; padding: 14px; margin-top: 16px; border: none; border-radius: 10px;
-    background: var(--moss); color: #05100A; font-weight: 600; font-size: 15px; cursor: pointer;
-  }
-  button.primary:disabled { background: #3A473F; color: var(--text-dim); cursor: not-allowed; }
-  button.secondary {
-    flex: 1; padding: 12px; border: 1px solid var(--moss); border-radius: 10px;
-    background: transparent; color: var(--moss-light); font-weight: 600; font-size: 14px; cursor: pointer;
-  }
+.header-btns {
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+}
 
-  #status { text-align: center; font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: var(--blight); margin-top: 12px; display: none; }
+.hbtn {
+  display:inline-flex;align-items:center;gap:6px;
+  padding:8px 14px;border-radius:10px;
+  font-family:'Outfit',sans-serif;font-weight:700;font-size:12.5px;
+  cursor:pointer;white-space:nowrap;
+  transition:all 0.22s cubic-bezier(0.16,1,0.3,1);
+  border:1px solid transparent;
+}
+.hbtn-activity{background:rgba(16,185,129,0.14);border-color:rgba(16,185,129,0.38);color:var(--neon)}
+.hbtn-activity:hover{background:rgba(16,185,129,0.28);border-color:var(--neon);color:#fff;transform:translateY(-2px);box-shadow:0 4px 14px rgba(0,245,155,0.25)}
+.hbtn-login{background:linear-gradient(135deg,var(--neon),var(--p));color:#030704;font-weight:800;box-shadow:0 3px 12px var(--pglow)}
+.hbtn-login:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,245,155,0.45)}
 
-  .result { background: var(--card); border-radius: 14px; padding: 16px; margin-top: 16px; border: 1px solid var(--line); }
-  .result h2 { font-family: 'Fraunces', serif; color: var(--moss-light); font-size: 18px; margin: 0 0 6px; }
-  .conf-row { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
-  .conf-track { flex: 1; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
-  .conf-fill { height: 100%; background: var(--blight); }
-  .conf-text { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--blight); }
+.user-menu{display:none;align-items:center;gap:6px}
+.user-badge{display:flex;align-items:center;gap:6px;padding:7px 13px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.35);border-radius:10px;font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--p2);cursor:pointer;max-width:140px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.btn-logout{padding:7px 11px;background:rgba(244,63,94,0.14);border:1px solid rgba(244,63,94,0.3);border-radius:8px;color:#FDA4AF;font-size:12px;font-weight:700;cursor:pointer;transition:all 0.2s}
+.btn-logout:hover{background:rgba(244,63,94,0.28);color:#fff}
 
-  .subheading { font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; letter-spacing: 0.04em; color: var(--text-dim); margin: 14px 0 8px; text-transform: uppercase; }
+/* ===================== STEP BAR ===================== */
+.stepbar {
+  display:flex;align-items:center;justify-content:center;
+  gap:0;padding:12px 22px;
+  background:var(--glass);backdrop-filter:blur(16px);
+  border:1px solid var(--border);border-radius:var(--r2);
+  margin-bottom:18px;
+}
+.stepnode {
+  display:flex;align-items:center;gap:8px;
+  opacity:0.4;transition:all 0.3s ease;
+}
+.stepnode.active{opacity:1}
+.stepnum {
+  width:30px;height:30px;border-radius:50%;
+  background:rgba(255,255,255,0.08);
+  color:var(--text);font-family:'Outfit',sans-serif;font-size:13px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;
+  transition:all 0.3s ease;flex-shrink:0;
+}
+.stepnode.active .stepnum{
+  background:linear-gradient(135deg,var(--neon),var(--p));
+  color:#030704;box-shadow:0 0 14px var(--pglow);
+}
+.steplabel{font-family:'Outfit',sans-serif;font-size:13px;font-weight:700;white-space:nowrap}
+.stepconn{width:60px;height:2px;background:rgba(255,255,255,0.07);margin:0 14px;flex-shrink:0}
 
-  .info-row { display: flex; justify-content: space-between; padding: 6px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
-  .info-row span:first-child { color: var(--text-dim); }
-  .info-row span:last-child { font-weight: 600; text-align: right; max-width: 60%; }
+/* ===================== MAIN GRID ===================== */
+.main-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+@media(max-width:760px){
+  .main-grid{grid-template-columns:1fr}
+}
 
-  .steps { background: var(--card2); border-radius: 10px; padding: 12px 14px; margin-top: 4px; }
-  .step-item { display: flex; gap: 10px; padding: 7px 0; font-size: 13px; align-items: flex-start; }
-  .step-num {
-    flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; background: var(--moss);
-    color: #05100A; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600;
-    display: flex; align-items: center; justify-content: center; margin-top: 1px;
-  }
-  .step-text { color: var(--text); line-height: 1.5; }
+/* ===================== CARDS ===================== */
+.card {
+  background:var(--glass);
+  backdrop-filter:blur(20px);
+  border:1px solid var(--border);
+  border-radius:var(--r1);
+  padding:22px;
+  box-shadow:0 16px 40px rgba(0,0,0,0.45);
+}
+.card-title {
+  font-family:'Outfit',sans-serif;font-size:16px;font-weight:800;
+  color:#fff;display:flex;align-items:center;gap:8px;margin-bottom:16px;
+}
+.card-title-sub{font-size:12px;color:var(--dim);font-weight:500;margin-top:1px}
 
-  .warn {
-    background: rgba(242,166,90,0.12); color: var(--blight); font-family: 'IBM Plex Mono', monospace;
-    font-size: 10.5px; padding: 9px 10px; border-radius: 8px; margin-top: 14px; line-height: 1.5;
-  }
-  .no-result { text-align: center; color: var(--danger); padding: 20px; font-size: 14px; background: var(--card); border-radius: 14px; margin-top: 16px; }
+/* ===================== TABS ===================== */
+.tabs {
+  display:flex;gap:5px;background:rgba(0,0,0,0.45);
+  padding:5px;border-radius:12px;margin-bottom:16px;
+  border:1px solid rgba(255,255,255,0.05);
+}
+.tabbtn {
+  flex:1;padding:10px;border:none;background:transparent;
+  border-radius:9px;color:var(--dim);
+  font-family:'Outfit',sans-serif;font-weight:700;font-size:13px;
+  cursor:pointer;transition:all 0.25s ease;
+  display:flex;align-items:center;justify-content:center;gap:7px;
+}
+.tabbtn svg{width:16px;height:16px;fill:currentColor}
+.tabbtn.active{
+  background:linear-gradient(135deg,rgba(16,185,129,0.22),rgba(5,150,105,0.3));
+  color:var(--p2);border:1px solid var(--border3);
+  box-shadow:0 4px 12px rgba(0,0,0,0.3);
+}
+#uploadBox,#cameraBox{display:none}
+#uploadBox.show,#cameraBox.show{display:block}
+
+/* Sample chips */
+.chips-row {
+  display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px;
+}
+.chip {
+  padding:5px 12px;border-radius:20px;
+  background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);
+  font-size:11.5px;font-family:'Outfit',sans-serif;font-weight:600;
+  color:var(--text2);cursor:pointer;transition:all 0.2s;
+  display:inline-flex;align-items:center;gap:5px;
+}
+.chip:hover{background:rgba(16,185,129,0.18);border-color:var(--p2);color:#fff;transform:translateY(-1px)}
+
+/* Dropzone */
+.dropzone {
+  border:2px dashed rgba(52,211,153,0.42);
+  border-radius:var(--r2);padding:32px 18px;
+  text-align:center;cursor:pointer;
+  background:linear-gradient(180deg,rgba(16,185,129,0.045) 0%,rgba(10,20,14,0.35) 100%);
+  transition:all 0.3s ease;
+  display:flex;flex-direction:column;align-items:center;gap:12px;
+  position:relative;overflow:hidden;
+}
+.dropzone:hover,.dropzone.dragover{
+  border-color:var(--neon);transform:translateY(-2px);
+  box-shadow:0 10px 28px var(--pglow2);
+}
+.dz-icon{
+  width:56px;height:56px;border-radius:50%;
+  background:rgba(16,185,129,0.14);display:flex;align-items:center;justify-content:center;
+  border:1px solid rgba(52,211,153,0.35);box-shadow:0 0 18px var(--pglow);
+}
+.dz-icon svg{width:26px;height:26px;fill:var(--neon)}
+.dz-title{font-family:'Outfit',sans-serif;font-weight:800;font-size:15.5px;color:#fff}
+.dz-sub{font-size:12px;color:var(--dim)}
+input[type=file]{display:none}
+
+/* Preview */
+#previewWrap{display:none;margin-top:14px;background:rgba(0,0,0,0.4);border:1px solid var(--border);border-radius:var(--r2);padding:12px}
+.preview-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.preview-lbl{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--p2);display:flex;align-items:center;gap:5px}
+.btn-chg{background:rgba(244,63,94,0.15);border:1px solid rgba(244,63,94,0.35);color:#FDA4AF;border-radius:8px;padding:5px 12px;font-size:12px;font-family:'Outfit',sans-serif;font-weight:700;cursor:pointer;transition:all 0.2s}
+.btn-chg:hover{background:rgba(244,63,94,0.3);color:#fff}
+.preview-img-box{border-radius:12px;overflow:hidden;background:#000;border:1px solid rgba(255,255,255,0.07);max-height:240px;display:flex;justify-content:center}
+.preview-img-box img{max-width:100%;max-height:240px;object-fit:contain}
+
+/* Camera */
+.vid-wrap{width:100%;border-radius:var(--r2);overflow:hidden;background:#000;border:1px solid var(--border);height:220px;display:flex;align-items:center;justify-content:center}
+video{width:100%;height:100%;object-fit:cover;display:block}
+.camrow{display:flex;gap:10px;margin-top:12px}
+
+/* Buttons */
+.btn-primary {
+  width:100%;padding:15px 22px;margin-top:16px;border:none;border-radius:var(--r2);
+  background:linear-gradient(135deg,var(--neon) 0%,var(--p) 60%,#059669 100%);
+  color:#030704;font-family:'Outfit',sans-serif;font-weight:900;font-size:16px;
+  cursor:pointer;transition:all 0.28s ease;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  box-shadow:0 8px 22px var(--pglow);
+}
+.btn-primary:hover:not(:disabled){transform:translateY(-2px) scale(1.01);box-shadow:0 12px 30px rgba(0,245,155,0.45)}
+.btn-primary:disabled{background:rgba(20,35,25,0.55);color:#455A4C;box-shadow:none;cursor:not-allowed;border:1px solid rgba(255,255,255,0.04)}
+
+.btn-sec{flex:1;padding:12px;border:1px solid var(--border);border-radius:var(--r3);background:rgba(255,255,255,0.04);color:var(--text);font-family:'Outfit',sans-serif;font-weight:700;font-size:13px;cursor:pointer;transition:all 0.2s}
+.btn-sec:hover:not(:disabled){background:rgba(16,185,129,0.16);border-color:var(--p2)}
+
+/* Status */
+#status{display:none;margin-top:14px;padding:14px 16px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.42);border-radius:var(--r3);text-align:center;font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--amber)}
+.spinner{display:inline-block;width:15px;height:15px;border:2px solid rgba(245,158,11,0.3);border-top-color:var(--amber);border-radius:50%;animation:spin 0.8s linear infinite;margin-right:8px;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ===================== OUTPUT PAGE ===================== */
+.page-view{display:none}
+.page-view.show{display:block}
+
+.back-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.btn-back{display:inline-flex;align-items:center;gap:7px;padding:10px 18px;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.35);border-radius:var(--r3);color:var(--p2);font-family:'Outfit',sans-serif;font-weight:700;font-size:13.5px;cursor:pointer;transition:all 0.22s}
+.btn-back:hover{background:rgba(16,185,129,0.24);transform:translateX(-2px)}
+.btn-back svg{width:15px;height:15px;fill:currentColor}
+
+/* Output split: 2-col on desktop */
+.output-grid {
+  display:grid;
+  grid-template-columns:340px 1fr;
+  gap:18px;
+  align-items:start;
+}
+@media(max-width:800px){.output-grid{grid-template-columns:1fr}}
+
+.ai-img-wrap{position:relative;border-radius:var(--r2);overflow:hidden;border:1px solid var(--border3);box-shadow:0 14px 32px rgba(0,0,0,0.6);background:#000}
+.ai-img-wrap img{width:100%;display:block}
+.ai-img-wrap canvas{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
+
+.det-count{display:inline-flex;align-items:center;gap:6px;padding:5px 13px;background:var(--neon);color:#030704;font-family:'JetBrains Mono',monospace;font-size:11.5px;font-weight:800;border-radius:20px;margin-bottom:14px}
+
+/* Result cards */
+.result-stack{display:flex;flex-direction:column;gap:16px}
+.rcard{background:rgba(10,20,13,0.92);border:1px solid var(--border2);border-radius:var(--r2);padding:20px;box-shadow:0 8px 24px rgba(0,0,0,0.35)}
+.rcard-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.rcard-name{font-family:'Outfit',sans-serif;font-size:18px;font-weight:800;color:var(--p2)}
+.confbadge{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;padding:4px 12px;background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.42);color:var(--amber);border-radius:20px;white-space:nowrap}
+.confbar{width:100%;height:6px;background:rgba(255,255,255,0.07);border-radius:3px;overflow:hidden;margin-bottom:14px}
+.confbar-fill{height:100%;background:linear-gradient(90deg,var(--amber),var(--neon));border-radius:3px;transition:width 0.8s ease}
+
+.sec-lbl{font-family:'JetBrains Mono',monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:0.07em;color:var(--dim);margin:14px 0 8px}
+.info-grid{display:grid;grid-template-columns:1fr;gap:6px}
+.info-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:10px 12px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.055);border-radius:8px;font-size:13px}
+.info-row span:first-child{color:var(--dim);flex-shrink:0;font-size:12px}
+.info-row span:last-child{font-weight:700;color:var(--text);text-align:right;max-width:65%}
+
+.step-list{display:flex;flex-direction:column;gap:7px}
+.step-item{display:flex;gap:10px;padding:10px 12px;background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.18);border-radius:8px;font-size:13px;align-items:flex-start}
+.step-num{flex-shrink:0;width:20px;height:20px;border-radius:50%;background:var(--p);color:#040904;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.step-txt{color:var(--text);line-height:1.45}
+
+/* ===================== HEALTH METER ===================== */
+.hmcard{background:linear-gradient(145deg,rgba(14,26,18,0.96),rgba(7,14,9,0.98));border:1px solid var(--border3);border-radius:var(--r2);padding:20px;box-shadow:0 12px 32px rgba(0,0,0,0.45)}
+.hmcard-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.hmcard-title{font-family:'Outfit',sans-serif;font-size:15.5px;font-weight:800;color:#fff;display:flex;align-items:center;gap:7px}
+.hmbadge{display:inline-flex;align-items:center;gap:5px;padding:5px 13px;border-radius:20px;font-family:'Outfit',sans-serif;font-weight:800;font-size:12.5px}
+.hmbadge.healthy{background:rgba(16,185,129,0.18);border:1px solid rgba(16,185,129,0.45);color:#34D399}
+.hmbadge.moderate{background:rgba(245,158,11,0.18);border:1px solid rgba(245,158,11,0.5);color:#FBBF24}
+.hmbadge.critical{background:rgba(244,63,94,0.18);border:1px solid rgba(244,63,94,0.5);color:#FDA4AF}
+
+.hm-main{display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center}
+@media(max-width:520px){.hm-main{grid-template-columns:1fr;justify-items:center}}
+
+.gauge-box{position:relative;width:120px;height:120px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.gauge-svg{transform:rotate(-90deg);width:120px;height:120px}
+.gauge-track{fill:none;stroke:rgba(255,255,255,0.07);stroke-width:10}
+.gauge-prog{fill:none;stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset 1.4s cubic-bezier(0.16,1,0.3,1),stroke 0.5s}
+.gauge-inner{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.gauge-val{font-family:'Outfit',sans-serif;font-size:26px;font-weight:900;color:#fff;line-height:1}
+.gauge-lbl{font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--dim);text-transform:uppercase;margin-top:3px}
+
+.hm-details{display:flex;flex-direction:column;gap:10px;width:100%}
+.hm-metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+.hm-metric{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.065);border-radius:8px;padding:8px 10px}
+.hm-mlabel{font-size:10px;color:var(--dim);font-family:'JetBrains Mono',monospace}
+.hm-mval{font-size:13px;font-weight:700;color:var(--text);margin-top:2px}
+.hm-notice{font-size:12.5px;line-height:1.5;padding:10px 13px;border-radius:8px;background:rgba(16,185,129,0.07);border:1px solid rgba(16,185,129,0.2);color:var(--text2)}
+
+/* ===================== USER ACTIVITY DASHBOARD ===================== */
+.user-act-head{background:linear-gradient(135deg,rgba(16,185,129,0.08),rgba(6,15,9,0.95));border:1px solid var(--border3);border-radius:var(--r2);padding:16px 18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+.uact-user-info{display:flex;align-items:center;gap:12px}
+.uact-avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--neon),#059669);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#030704;box-shadow:0 4px 14px rgba(0,245,155,0.35);flex-shrink:0}
+.uact-name{font-family:'Outfit',sans-serif;font-weight:800;font-size:16px;color:#fff}
+.uact-meta{font-size:11.5px;color:var(--dim);margin-top:2px;font-family:'JetBrains Mono',monospace}
+.uact-stats{display:flex;gap:8px;flex-wrap:wrap}
+.ustat-chip{background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:var(--r4);padding:6px 14px;text-align:center;min-width:65px}
+.ustat-num{font-family:'Outfit',sans-serif;font-weight:800;font-size:16px;color:var(--neon)}
+.ustat-lbl{font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--dim);text-transform:uppercase;margin-top:1px}
+.uact-list{display:flex;flex-direction:column;gap:11px;max-height:54vh;overflow-y:auto;padding-right:4px}
+.uact-card{background:rgba(255,255,255,0.035);border:1px solid var(--border);border-radius:var(--r2);padding:14px 16px;transition:all 0.2s}
+.uact-card:hover{border-color:var(--border3);background:rgba(16,185,129,0.04);transform:translateY(-1px)}
+.uact-card-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px}
+.uact-diag{display:flex;align-items:center;gap:7px;font-family:'Outfit',sans-serif;font-weight:800;font-size:14.5px}
+.uact-diag.diseased{color:#F87171}
+.uact-diag.healthy{color:var(--neon)}
+.uact-badge{font-size:11px;font-family:'JetBrains Mono',monospace;padding:3px 9px;border-radius:10px;font-weight:700}
+.uact-badge.diseased{background:rgba(244,63,94,0.15);border:1px solid rgba(244,63,94,0.3);color:#FCA5A5}
+.uact-badge.healthy{background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.3);color:var(--neon)}
+.uact-del-btn{background:none;border:none;color:var(--dim);cursor:pointer;font-size:14px;padding:4px 7px;border-radius:6px;transition:all 0.2s}
+.uact-del-btn:hover{background:rgba(244,63,94,0.22);color:#F87171}
+.uact-details{font-size:12px;color:var(--text2);margin-top:6px;display:flex;flex-direction:column;gap:5px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.06)}
+.uact-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.uact-row span:first-child{color:var(--dim);font-size:11.5px}
+.uact-row span:last-child{font-weight:600;color:var(--p2);text-align:right}
+
+/* Prescription Export */
+.export-card{display:flex;flex-wrap:wrap;gap:12px;padding:16px 18px;background:rgba(16,185,129,0.07);border:1px solid rgba(16,185,129,0.32);border-radius:var(--r2);align-items:center;justify-content:space-between;margin-top:16px}
+.export-title{font-family:'Outfit',sans-serif;font-weight:800;font-size:14.5px;color:var(--p2);display:flex;align-items:center;gap:7px}
+.export-btns{display:flex;flex-wrap:wrap;gap:8px}
+.ebtn{display:inline-flex;align-items:center;gap:7px;padding:9px 15px;border-radius:var(--r4);font-family:'Outfit',sans-serif;font-weight:700;font-size:13px;cursor:pointer;transition:all 0.2s;border:1px solid transparent;white-space:nowrap}
+.ebtn-pdf{background:linear-gradient(135deg,var(--neon),var(--p));color:#030704;box-shadow:0 2px 10px var(--pglow)}
+.ebtn-pdf:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,245,155,0.4)}
+.ebtn-txt{background:rgba(56,189,248,0.14);border-color:rgba(56,189,248,0.4);color:#BAE6FD}
+.ebtn-txt:hover{background:rgba(56,189,248,0.26);color:#fff;transform:translateY(-2px)}
+
+.no-detect{text-align:center;padding:32px 20px;background:rgba(244,63,94,0.07);border:1px solid rgba(244,63,94,0.28);border-radius:var(--r2);color:#FDA4AF;font-size:14px}
+.disclaimer{background:rgba(245,158,11,0.07);border:1px solid rgba(245,158,11,0.28);border-radius:var(--r3);padding:12px 14px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--amber);line-height:1.55;margin-top:14px}
+
+/* ===================== MODALS ===================== */
+.modal-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);backdrop-filter:blur(16px);z-index:1000;align-items:center;justify-content:center;padding:14px}
+.modal-ov.open{display:flex;animation:mfade 0.2s ease}
+@keyframes mfade{from{opacity:0}to{opacity:1}}
+.mcard{background:rgba(8,16,10,0.99);border:1px solid var(--border3);border-radius:var(--r1);width:100%;max-width:460px;padding:24px;position:relative;box-shadow:0 24px 60px rgba(0,0,0,0.75)}
+.mhead{display:flex;align-items:center;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid var(--border);margin-bottom:16px}
+.mtitle{font-family:'Outfit',sans-serif;font-size:17px;font-weight:800;color:#fff}
+.mclose{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);border-radius:50%;width:32px;height:32px;color:var(--dim);cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;transition:all 0.2s}
+.mclose:hover{background:rgba(244,63,94,0.25);color:#fff}
+
+.auth-input{width:100%;padding:11px 13px;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:var(--r4);color:#fff;font-size:13.5px;outline:none;margin-bottom:11px}
+.auth-input:focus{border-color:var(--neon)}
+.auth-label{display:block;font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--dim);margin-bottom:4px}
+.auth-msg{margin-top:10px;font-size:13px;text-align:center;min-height:18px}
+.auth-msg.error{color:#FDA4AF}
+.auth-msg.success{color:var(--neon)}
+
+.hist-list{max-height:60vh;overflow-y:auto;display:flex;flex-direction:column;gap:9px}
+.hist-card{background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:var(--r4);padding:13px}
+
+/* ===================== CHAT FAB ===================== */
+#chatFab{
+  position:fixed;bottom:22px;right:22px;width:56px;height:56px;
+  border-radius:50%;background:linear-gradient(135deg,var(--neon),#059669);
+  border:none;cursor:pointer;font-size:24px;
+  box-shadow:0 8px 28px rgba(0,245,155,0.42);z-index:900;
+  display:flex;align-items:center;justify-content:center;
+  transition:all 0.3s cubic-bezier(0.16,1,0.3,1);
+}
+#chatFab:hover{transform:translateY(-3px) scale(1.1);box-shadow:0 12px 36px rgba(0,245,155,0.56)}
+
+#chatPanel{
+  position:fixed;bottom:88px;right:22px;
+  width:360px;max-width:calc(100vw - 32px);
+  height:480px;max-height:calc(100vh - 110px);
+  background:rgba(7,13,9,0.99);
+  border:1px solid var(--border3);border-radius:var(--r1);
+  box-shadow:0 24px 60px rgba(0,0,0,0.78);
+  display:flex;flex-direction:column;z-index:899;overflow:hidden;
+  transform:translateY(20px) scale(0.94);opacity:0;pointer-events:none;
+  transition:all 0.3s cubic-bezier(0.16,1,0.3,1);
+}
+#chatPanel.open{transform:translateY(0) scale(1);opacity:1;pointer-events:all}
+
+.chat-hd{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:rgba(14,24,17,0.95);border-bottom:1px solid var(--border)}
+.chat-hd-info{display:flex;align-items:center;gap:9px}
+.chat-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--neon),var(--p));display:flex;align-items:center;justify-content:center;font-size:17px}
+.chat-nm{font-family:'Outfit',sans-serif;font-weight:800;font-size:14.5px;color:#fff}
+.chat-st{font-size:10.5px;color:var(--p2);font-family:'JetBrains Mono',monospace}
+.chat-x{background:none;border:none;color:var(--dim);font-size:19px;cursor:pointer}
+
+.chat-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.cmsg{display:flex;flex-direction:column}
+.cmsg.user{align-items:flex-end}
+.cmsg.bot{align-items:flex-start}
+.cbubble{padding:10px 14px;border-radius:16px;font-size:13px;line-height:1.55;max-width:88%}
+.cmsg.user .cbubble{background:linear-gradient(135deg,var(--neon),var(--p));color:#030704;font-weight:600}
+.cmsg.bot .cbubble{background:rgba(255,255,255,0.06);border:1px solid var(--border);color:var(--text)}
+
+.chat-inp-row{display:flex;align-items:center;gap:7px;padding:11px 13px;border-top:1px solid var(--border);background:rgba(5,10,6,0.98)}
+.chat-inp{flex:1;padding:9px 14px;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:18px;color:var(--text);font-size:13px;outline:none;font-family:'Plus Jakarta Sans',sans-serif}
+.chat-inp:focus{border-color:var(--border2)}
+.chat-send{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--neon),var(--p));border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.chat-send svg{width:14px;height:14px;fill:#030704}
+
+footer{text-align:center;padding:14px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim);position:relative;z-index:1}
 </style>
 </head>
 <body>
+<div class="shell">
 
-<div class="app">
+  <!-- HEADER -->
   <header>
-    <h1>LeafScout</h1>
-    <p>PLANT DISEASE DETECTOR</p>
-  </header>
-
-  <main>
-    <div class="tabs">
-      <button class="tabbtn active" id="btnUploadTab" type="button">Upload Image</button>
-      <button class="tabbtn" id="btnCameraTab" type="button">Use Camera</button>
-    </div>
-
-    <div id="uploadBox" class="show">
-      <label class="dropzone" for="fileInput">
-        <div style="font-size:26px;">FILE</div>
-        <p>Choose a leaf photo</p>
-        <span>JPG or PNG</span>
-      </label>
-      <input type="file" id="fileInput" accept="image/*">
-    </div>
-
-    <div id="cameraBox">
-      <video id="video" autoplay playsinline muted></video>
-      <div class="camrow">
-        <button class="secondary" id="btnStartCam" type="button">Start Camera</button>
-        <button class="secondary" id="btnCapture" type="button" disabled>Capture Photo</button>
+    <div class="brand">
+      <div class="brand-logo">
+        <svg viewBox="0 0 24 24"><path d="M17,8C15,3 10,2 5,3C4,8 5,13 10,17C12,18.6 14,19.4 16,19.8C16.3,18.2 16.2,16.5 15.6,15C17.2,13.8 18.2,12.2 18.7,10.4C18.2,9.5 17.7,8.7 17,8M12,14C8.7,14 6,11.3 6,8C9.3,8 12,10.7 12,14Z"/></svg>
+      </div>
+      <div class="brand-text">
+        <h1>LeafScout AI</h1>
+        <div class="brand-sub">
+          <span class="dot-live"></span>
+          <span>Plant Disease Detection · YOLOv8</span>
+        </div>
       </div>
     </div>
+    <div class="header-btns">
+      <button class="hbtn hbtn-activity" onclick="openUserActivityModal()" title="View your personal leaf scans and activity">🌱 My Scans</button>
+      <button class="hbtn hbtn-login" id="authBtn" onclick="openAuthModal('login')">Sign In</button>
+      <div class="user-menu" id="userMenu">
+        <div class="user-badge" id="userBadge" onclick="openUserActivityModal()" title="View your profile scan activity">
+          <span id="usernameDisplay"></span>
+        </div>
+        <button class="btn-logout" onclick="doLogout()">Logout</button>
+      </div>
+    </div>
+  </header>
 
-    <div id="previewBox">
-      <img id="previewImg">
-      <canvas id="overlay"></canvas>
+  <!-- STEP BAR -->
+  <div class="stepbar">
+    <div class="stepnode active" id="nodeStep1">
+      <div class="stepnum">1</div>
+      <div class="steplabel">Select &amp; Scan Leaf</div>
+    </div>
+    <div class="stepconn"></div>
+    <div class="stepnode" id="nodeStep2">
+      <div class="stepnum">2</div>
+      <div class="steplabel">AI Diagnosis</div>
+    </div>
+  </div>
+
+  <!-- PAGE 1: INPUT -->
+  <div class="page-view show" id="pageInput">
+    <div class="main-grid">
+
+      <!-- LEFT: Scan Panel -->
+      <div class="card">
+        <div class="card-title">
+          📸 Scan Your Leaf
+          <span class="card-title-sub">/ Upload or Camera</span>
+        </div>
+
+        <!-- Quick Sample Chips -->
+        <div style="margin-bottom:14px;">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--dim);text-transform:uppercase;margin-bottom:7px;">⚡ Quick Sample Tests:</div>
+          <div class="chips-row">
+            <div class="chip" onclick="loadSampleLeaf('Cassava Bacterial Blight')">🌿 Cassava Blight</div>
+            <div class="chip" onclick="loadSampleLeaf('Corn Brown Spots')">🌽 Corn Spots</div>
+            <div class="chip" onclick="loadSampleLeaf('Tomato blight leaf')">🍅 Tomato Blight</div>
+            <div class="chip" onclick="setRiceModeAndSample()">🌾 Rice Blast</div>
+            <div class="chip" onclick="loadSampleLeaf('Cassava Healthy')">🍃 Healthy Leaf</div>
+          </div>
+        </div>
+
+        <!-- Crop Mode Selector -->
+        <div style="margin-bottom:14px;">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--dim);text-transform:uppercase;margin-bottom:7px;">🌱 Select Crop Model:</div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;">
+            <button id="btnCropMain" onclick="setCropMode('main')" class="chip" style="background:rgba(16,185,129,0.22);border-color:var(--neon);color:#fff;">🌿 Cassava / Corn / Tomato</button>
+            <button id="btnCropRice" onclick="setCropMode('rice')" class="chip">🌾 Rice (Paddy)</button>
+          </div>
+          <div id="riceModeNotice" style="display:none;margin-top:8px;padding:7px 12px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.3);border-radius:8px;font-size:11.5px;color:#FCD34D;">🌾 Rice model selected. Ensure <b>rice_best.pt</b> is in <code>backend/checkpoints/</code>.</div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+          <button class="tabbtn active" id="btnUploadTab" type="button">
+            <svg viewBox="0 0 24 24"><path d="M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z"/></svg>
+            Upload Photo
+          </button>
+          <button class="tabbtn" id="btnCameraTab" type="button">
+            <svg viewBox="0 0 24 24"><path d="M12 15c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3zm9-8h-3.17l-1.86-2H8.03L6.17 7H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2zm-9 13c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>
+            Live Camera
+          </button>
+        </div>
+
+        <!-- Upload Box -->
+        <div id="uploadBox" class="show">
+          <label class="dropzone" id="dropzoneLabel" for="fileInput">
+            <div class="dz-icon">
+              <svg viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>
+            </div>
+            <div>
+              <div class="dz-title">Upload a Crop Leaf Photo</div>
+              <div class="dz-sub">Click to browse or drag &amp; drop • JPG / PNG / WEBP</div>
+            </div>
+          </label>
+          <input type="file" id="fileInput" accept="image/*">
+        </div>
+
+        <!-- Camera Box -->
+        <div id="cameraBox">
+          <div class="vid-wrap">
+            <video id="video" autoplay playsinline muted></video>
+          </div>
+          <div class="camrow">
+            <button class="btn-sec" id="btnStartCam" type="button">📷 Start Camera</button>
+            <button class="btn-sec" id="btnCapture" type="button" disabled>📸 Capture Photo</button>
+          </div>
+        </div>
+
+        <!-- Preview -->
+        <div id="previewWrap">
+          <div class="preview-bar">
+            <span class="preview-lbl">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+              Leaf Ready for Analysis!
+            </span>
+            <button class="btn-chg" id="btnRemoveImg" type="button">Change</button>
+          </div>
+          <div class="preview-img-box">
+            <img id="inputPreviewImg" alt="Selected leaf preview">
+          </div>
+        </div>
+
+        <button class="btn-primary" id="btnDetect" disabled type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+          🌿 Analyze Leaf Health
+        </button>
+        <div id="status"><span class="spinner"></span>Running YOLOv8 vision model on your leaf...</div>
+      </div>
+
+      <!-- RIGHT: Info Panel -->
+      <div class="card">
+        <div class="card-title">ℹ️ How It Works</div>
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div style="display:flex;gap:12px;align-items:flex-start;padding:14px;background:rgba(16,185,129,0.07);border:1px solid rgba(16,185,129,0.2);border-radius:12px;">
+            <span style="font-size:26px;flex-shrink:0">📸</span>
+            <div>
+              <div style="font-family:'Outfit',sans-serif;font-weight:800;font-size:14px;color:#fff;margin-bottom:3px;">Upload a Photo</div>
+              <div style="font-size:12.5px;color:var(--dim);line-height:1.5;">Upload a clear photo of Cassava, Corn or Tomato leaf. You can also use your camera directly.</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:12px;align-items:flex-start;padding:14px;background:rgba(56,189,248,0.07);border:1px solid rgba(56,189,248,0.2);border-radius:12px;">
+            <span style="font-size:26px;flex-shrink:0">🤖</span>
+            <div>
+              <div style="font-family:'Outfit',sans-serif;font-weight:800;font-size:14px;color:#fff;margin-bottom:3px;">AI Disease Detection</div>
+              <div style="font-size:12.5px;color:var(--dim);line-height:1.5;">YOLOv8 deep learning detects disease in under 200ms and displays a Plant Health Index score.</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:12px;align-items:flex-start;padding:14px;background:rgba(245,158,11,0.07);border:1px solid rgba(245,158,11,0.2);border-radius:12px;">
+            <span style="font-size:26px;flex-shrink:0">👤</span>
+            <div>
+              <div style="font-family:'Outfit',sans-serif;font-weight:800;font-size:14px;color:#fff;margin-bottom:3px;">User Scan Tracking</div>
+              <div style="font-size:12.5px;color:var(--dim);line-height:1.5;">Every leaf scan is saved to your account. Sign in to review crop health trends, past symptoms and remedies.</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:12px;align-items:flex-start;padding:14px;background:rgba(16,185,129,0.07);border:1px solid rgba(16,185,129,0.2);border-radius:12px;">
+            <span style="font-size:26px;flex-shrink:0">📄</span>
+            <div>
+              <div style="font-family:'Outfit',sans-serif;font-weight:800;font-size:14px;color:#fff;margin-bottom:3px;">Prescription Export</div>
+              <div style="font-size:12.5px;color:var(--dim);line-height:1.5;">Download full treatment prescription as PDF or text file to share with other farmers.</div>
+            </div>
+          </div>
+
+          <div style="padding:14px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:12px;">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--dim);text-transform:uppercase;margin-bottom:10px;">📊 Model Statistics:</div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+              <div style="text-align:center;padding:8px;background:rgba(16,185,129,0.07);border-radius:8px;">
+                <div style="font-family:'Outfit',sans-serif;font-size:18px;font-weight:900;color:var(--p2);">98.6%</div>
+                <div style="font-size:10.5px;color:var(--dim);font-family:'JetBrains Mono',monospace;">Accuracy</div>
+              </div>
+              <div style="text-align:center;padding:8px;background:rgba(56,189,248,0.07);border-radius:8px;">
+                <div style="font-family:'Outfit',sans-serif;font-size:18px;font-weight:900;color:#38BDF8;">&lt;200ms</div>
+                <div style="font-size:10.5px;color:var(--dim);font-family:'JetBrains Mono',monospace;">Inference</div>
+              </div>
+              <div style="text-align:center;padding:8px;background:rgba(245,158,11,0.07);border-radius:8px;">
+                <div style="font-family:'Outfit',sans-serif;font-size:18px;font-weight:900;color:var(--amber);">19+</div>
+                <div style="font-size:10.5px;color:var(--dim);font-family:'JetBrains Mono',monospace;">Diseases</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /main-grid -->
+  </div><!-- /pageInput -->
+
+  <!-- PAGE 2: OUTPUT -->
+  <div class="page-view" id="pageOutput">
+    <div class="back-row">
+      <button class="btn-back" id="btnBackToInput" type="button">
+        <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        Scan Another Leaf
+      </button>
+      <div id="detCountBadge" class="det-count">0 Detections</div>
     </div>
 
-    <button class="primary" id="btnDetect" disabled type="button">Detect Disease</button>
-    <div id="status">Analyzing the leaf...</div>
+    <div class="output-grid">
+      <!-- Left: Analyzed Image -->
+      <div>
+        <div class="card" style="padding:14px;margin-bottom:18px;">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim);text-transform:uppercase;margin-bottom:10px;">AI Analyzed Image:</div>
+          <div class="ai-img-wrap">
+            <img id="outputPreviewImg" alt="Analyzed Leaf">
+            <canvas id="overlay"></canvas>
+          </div>
+        </div>
+      </div>
 
-    <div id="resultBox"></div>
-  </main>
+      <!-- Right: Results -->
+      <div id="resultBox" class="result-stack"></div>
+    </div>
+  </div>
+
+  <footer>LeafScout AI · Crop Pathology &amp; Agronomy Platform · YOLOv8 Powered</footer>
 </div>
 
-<canvas id="hiddenCanvas" style="display:none;"></canvas>
+<!-- AUTH MODAL -->
+<div id="authModal" class="modal-ov" onclick="if(event.target===this)closeAuthModal()">
+  <div class="mcard">
+    <div class="mhead">
+      <h2 class="mtitle">🌿 LeafScout Account</h2>
+      <button class="mclose" onclick="closeAuthModal()">✕</button>
+    </div>
+    <div class="tabs">
+      <button class="tabbtn active" id="authTabLogin" type="button" onclick="switchAuthTab('login')">Sign In</button>
+      <button class="tabbtn" id="authTabRegister" type="button" onclick="switchAuthTab('register')">Create Account</button>
+    </div>
+    <div id="authLoginPane">
+      <label class="auth-label" for="loginUsername">Username</label>
+      <input class="auth-input" type="text" id="loginUsername" placeholder="Username">
+      <label class="auth-label" for="loginPassword">Password</label>
+      <input class="auth-input" type="password" id="loginPassword" placeholder="Password" onkeydown="if(event.key==='Enter')doLogin()">
+      <button class="btn-primary" type="button" onclick="doLogin()" style="margin-top:4px;">Sign In</button>
+    </div>
+    <div id="authRegisterPane" style="display:none">
+      <label class="auth-label" for="regUsername">Username</label>
+      <input class="auth-input" type="text" id="regUsername" placeholder="Username (min 3 chars)">
+      <label class="auth-label" for="regPassword">Password</label>
+      <input class="auth-input" type="password" id="regPassword" placeholder="Min 6 characters">
+      <label class="auth-label" for="regPassword2">Confirm Password</label>
+      <input class="auth-input" type="password" id="regPassword2" placeholder="Confirm password" onkeydown="if(event.key==='Enter')doRegister()">
+      <button class="btn-primary" type="button" onclick="doRegister()" style="margin-top:4px;">Create Account</button>
+    </div>
+    <div id="authMsgBox" class="auth-msg"></div>
+  </div>
+</div>
+
+<!-- USER ACTIVITY MODAL -->
+<div id="userActivityModal" class="modal-ov" onclick="if(event.target===this)closeUserActivityModal()">
+  <div class="mcard" style="max-width:620px;max-height:88vh;display:flex;flex-direction:column;padding:0;overflow:hidden;">
+    <div class="mhead" style="margin-bottom:0;padding:18px 22px;background:rgba(14,26,18,0.95);border-bottom:1px solid var(--border);">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,rgba(0,245,155,0.2),rgba(5,150,105,0.2));border:1px solid rgba(0,245,155,0.4);display:flex;align-items:center;justify-content:center;font-size:18px;">👤</div>
+        <div>
+          <h2 class="mtitle" style="font-size:16px;margin:0;">User Activity &amp; My Leaf Scans</h2>
+          <div style="font-size:11px;color:var(--dim);margin-top:2px;">Personal diagnostic history &amp; disease tracking</div>
+        </div>
+      </div>
+      <button class="mclose" onclick="closeUserActivityModal()">✕</button>
+    </div>
+    <div id="userActivityContent" style="padding:20px 22px;overflow-y:auto;flex:1;"></div>
+  </div>
+</div>
+
+<!-- CHAT -->
+<button id="chatFab" onclick="toggleChat()" title="LeafScout AI Assistant">🌿</button>
+<div id="chatPanel">
+  <div class="chat-hd">
+    <div class="chat-hd-info">
+      <div class="chat-avatar">🤖</div>
+      <div>
+        <div class="chat-nm">LeafScout AI</div>
+        <div class="chat-st">Plant Disease AI Assistant 🌾</div>
+      </div>
+    </div>
+    <button onclick="toggleChat()" class="chat-x">✕</button>
+  </div>
+  <div id="chatMessages" class="chat-msgs"></div>
+  <div class="chat-inp-row">
+    <input type="text" id="chatInput" class="chat-inp" placeholder="Ask about diseases, dosages, treatments...">
+    <button onclick="sendChat()" class="chat-send" title="Send">
+      <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+    </button>
+  </div>
+</div>
+<canvas id="hiddenCanvas" style="display:none"></canvas>
 
 <script>
-var TREATMENTS = {
-  "Cassava Bacterial Blight":  { medicine: "Copper oxychloride 50% WP", price: "Rs 320/kg", tank: "3 g per litre water", drone: "600 ml per acre",
-    steps: ["Remove and destroy severely infected leaves", "Spray copper oxychloride at the dose shown, in early morning or evening", "Repeat every 10-14 days until symptoms stop spreading", "Avoid overhead irrigation which spreads bacteria"] },
-  "Cassava Brown Leaf Spot":   { medicine: "Mancozeb 75% WP", price: "Rs 260/kg", tank: "2.5 g per litre water", drone: "500 ml per acre",
-    steps: ["Remove fallen infected leaves from the field", "Spray mancozeb at the dose shown", "Repeat every 10 days during humid weather", "Improve spacing between plants for airflow"] },
-  "Cassava Healthy":           { medicine: "No treatment needed", price: "-", tank: "-", drone: "-",
-    steps: ["No action needed - plant looks healthy", "Continue routine monitoring every 1-2 weeks"] },
-  "Cassava Mosaic":            { medicine: "No chemical cure (viral)", price: "-", tank: "-", drone: "-",
-    steps: ["Uproot and destroy the infected plant to stop spread", "Control whiteflies (the vector) with a recommended insecticide", "Use certified virus-free planting material next season"] },
-  "Cassava Root Rot":          { medicine: "Carbendazim 50% WP", price: "Rs 410/kg", tank: "1 g per litre water", drone: "400 ml per acre",
-    steps: ["Improve field drainage - root rot is worse in waterlogged soil", "Drench soil around affected plants with carbendazim solution", "Remove severely rotted plants to prevent spread"] },
-  "Corn Brown Spots":          { medicine: "Propiconazole 25% EC", price: "Rs 650/litre", tank: "1 ml per litre water", drone: "300 ml per acre",
-    steps: ["Spray propiconazole at first sign of spots", "Repeat after 14 days if symptoms continue", "Rotate crop next season to reduce soil-borne spread"] },
-  "Corn Charcoal":             { medicine: "Trichoderma viride bio-fungicide", price: "Rs 180/kg", tank: "5 g per litre water", drone: "1 kg per acre",
-    steps: ["Apply Trichoderma to soil around the base of plants", "Avoid moisture stress - water regularly in dry spells", "Remove and burn severely affected stalks after harvest"] },
-  "Corn Chlorotic Leaf Spot":  { medicine: "Mancozeb 75% WP", price: "Rs 260/kg", tank: "2.5 g per litre water", drone: "500 ml per acre",
-    steps: ["Spray mancozeb at the dose shown", "Repeat every 10-14 days", "Remove crop debris after harvest to reduce carryover"] },
-  "Corn Gray leaf spot":       { medicine: "Azoxystrobin 23% SC", price: "Rs 900/litre", tank: "1 ml per litre water", drone: "300 ml per acre",
-    steps: ["Spray at first sign of gray lesions on lower leaves", "Repeat after 14-21 days if disease pressure is high", "Consider resistant hybrid varieties next season"] },
-  "Corn Healthy":              { medicine: "No treatment needed", price: "-", tank: "-", drone: "-",
-    steps: ["No action needed - plant looks healthy", "Continue routine monitoring every 1-2 weeks"] },
-  "Corn Insects Damages":      { medicine: "Chlorantraniliprole 18.5% SC", price: "Rs 1200/100ml", tank: "0.4 ml per litre water", drone: "60 ml per acre",
-    steps: ["Spray at the dose shown, targeting affected whorls", "Reapply after 10-14 days if fresh damage appears", "Monitor field weekly for early pest detection"] },
-  "Corn Mildew":               { medicine: "Metalaxyl + Mancozeb WP", price: "Rs 410/kg", tank: "2.5 g per litre water", drone: "500 ml per acre",
-    steps: ["Spray combination fungicide at first symptoms", "Repeat every 10 days during wet weather", "Avoid dense planting to reduce humidity around plants"] },
-  "Corn Purple Discoloration": { medicine: "DAP foliar spray (phosphorus deficiency)", price: "Rs 35/kg", tank: "10 g per litre water", drone: "-",
-    steps: ["This is likely a nutrient deficiency, not a disease", "Apply DAP foliar spray at the dose shown", "Get a soil test done to confirm phosphorus levels"] },
-  "Corn Smut":                 { medicine: "Propiconazole 25% EC", price: "Rs 650/litre", tank: "1 ml per litre water", drone: "300 ml per acre",
-    steps: ["Remove and destroy smut galls before they rupture", "Spray propiconazole as a preventive on healthy plants nearby", "Avoid mechanical injury to stalks during weeding"] },
-  "Corn Streak":               { medicine: "Imidacloprid 17.8% SL (vector control)", price: "Rs 280/100ml", tank: "0.3 ml per litre water", drone: "-",
-    steps: ["Spray imidacloprid to control the leafhopper vector", "Remove severely infected plants early", "Use tolerant varieties in high-risk areas"] },
-  "Corn Stripe":               { medicine: "Propiconazole 25% EC", price: "Rs 650/litre", tank: "1 ml per litre water", drone: "300 ml per acre",
-    steps: ["Spray propiconazole at the dose shown", "Repeat after 14 days if needed", "Ensure balanced field nutrition to improve plant resilience"] },
-  "Corn Violet Decoloration":  { medicine: "DAP foliar spray (phosphorus deficiency)", price: "Rs 35/kg", tank: "10 g per litre water", drone: "-",
-    steps: ["Likely a phosphorus deficiency from cold or poor soil", "Apply DAP foliar spray at the dose shown", "Recheck plants after 7-10 days for improvement"] },
-  "Corn Yellow Spots":         { medicine: "Mancozeb 75% WP", price: "Rs 260/kg", tank: "2.5 g per litre water", drone: "500 ml per acre",
-    steps: ["Spray mancozeb at the dose shown", "Repeat every 10-14 days in humid conditions", "Remove infected debris after harvest"] },
-  "Corn Yellowing":            { medicine: "Urea foliar spray (nitrogen deficiency)", price: "Rs 28/kg", tank: "20 g per litre water", drone: "-",
-    steps: ["Likely a nitrogen deficiency", "Apply urea foliar spray at the dose shown", "Follow up with a soil nutrient test if yellowing persists"] },
-  "Corn leaf blight":          { medicine: "Mancozeb 75% WP", price: "Rs 260/kg", tank: "2.5 g per litre water", drone: "500 ml per acre",
-    steps: ["Spray mancozeb at the first sign of lesions", "Repeat every 10-14 days during the growing season", "Rotate with a non-host crop next season"] },
-  "Corn rust leaf":            { medicine: "Propiconazole 25% EC", price: "Rs 650/litre", tank: "1 ml per litre water", drone: "300 ml per acre",
-    steps: ["Spray propiconazole as soon as rust pustules appear", "Repeat after 14 days if pressure continues", "Choose rust-resistant hybrids where available"] },
-  "Tomato Brown Spots":        { medicine: "Chlorothalonil 75% WP", price: "Rs 380/kg", tank: "2 g per litre water", drone: "400 ml per acre",
-    steps: ["Remove lower infected leaves to slow spread", "Spray chlorothalonil at the dose shown", "Stake plants to improve airflow and reduce humidity"] },
-  "Tomato bacterial wilt":     { medicine: "Copper oxychloride 50% WP", price: "Rs 320/kg", tank: "3 g per litre water", drone: "600 ml per acre",
-    steps: ["Uproot and destroy severely wilted plants immediately", "Drench soil around remaining plants with copper solution", "Avoid planting tomatoes in the same soil next season"] },
-  "Tomato blight leaf":        { medicine: "Metalaxyl + Mancozeb WP", price: "Rs 410/kg", tank: "2.5 g per litre water", drone: "500 ml per acre",
-    steps: ["Spray at first sign of blight lesions", "Repeat every 7-10 days during wet weather", "Remove and destroy severely blighted plants"] },
-  "Tomato healthy":            { medicine: "No treatment needed", price: "-", tank: "-", drone: "-",
-    steps: ["No action needed - plant looks healthy", "Continue routine monitoring every 1-2 weeks"] },
-  "Tomato leaf mosaic virus":  { medicine: "No chemical cure (viral)", price: "-", tank: "-", drone: "-",
-    steps: ["Uproot and destroy the infected plant", "Control aphids (common vector) with a recommended insecticide", "Wash hands and tools after handling infected plants"] },
-  "Tomato leaf yellow virus":  { medicine: "Imidacloprid 17.8% SL (whitefly vector control)", price: "Rs 280/100ml", tank: "0.3 ml per litre water", drone: "-",
-    steps: ["Spray imidacloprid to control the whitefly vector", "Remove severely infected plants to reduce spread", "Use yellow sticky traps to monitor whitefly levels"] }
+function escHtml(s){if(!s&&s!==0)return'';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;')}
+
+var TREATMENTS={
+  "Cassava Bacterial Blight":{medicine:"Copper Oxychloride 50% WP",price:"₹320/kg",tank:"3g per litre water",drone:"600ml per acre",steps:["Remove and destroy severely infected leaves","Spray fungicide in early morning (6-8:30 AM)","Repeat spray after 10-14 days if needed","Avoid overhead sprinkler irrigation"]},
+  "Cassava Brown Leaf Spot":{medicine:"Mancozeb 75% WP",price:"₹260/kg",tank:"2.5g per litre water",drone:"500ml per acre",steps:["Collect and burn fallen infected leaves","Foliar spray of Mancozeb (2.5g/L)","Repeat every 10 days during rainy weather","Maintain optimal plant spacing for airflow"]},
+  "Cassava Healthy":{medicine:"Not Required",price:"-",tank:"-",drone:"-",steps:["Leaf foliage is clean and healthy","Continue crop scouting every 14 days"]},
+  "Cassava Mosaic":{medicine:"Imidacloprid (Vector Control)",price:"₹280/100ml",tank:"0.5ml per litre water",drone:"100ml per acre",steps:["Uproot and destroy infected plants","Install 15 yellow sticky traps per acre for whitefly control","Spray Imidacloprid (0.5ml/L) to suppress whitefly vectors"]},
+  "Cassava Root Rot":{medicine:"Carbendazim 50% WP",price:"₹410/kg",tank:"2g per litre water",drone:"1kg per acre",steps:["Improve field drainage channels immediately","Drench soil around plant base with Carbendazim (2g/L)","Apply Trichoderma bio-fungicide to root zone"]},
+  "Corn Brown Spots":{medicine:"Propiconazole 25% EC",price:"₹650/L",tank:"1ml per litre water",drone:"300ml per acre",steps:["Spray at initial spot detection","Ensure complete coverage of lower leaf canopy","Rotate crop with legumes in next season"]},
+  "Corn Charcoal":{medicine:"Thiram 75% WS / Carbendazim",price:"₹180/kg",tank:"2g per litre water",drone:"500g per acre",steps:["Avoid moisture stress during grain filling stage","Drench soil near root zone with Trichoderma","Remove and burn crop stubble after harvest"]},
+  "Corn Chlorotic Leaf Spot":{medicine:"Mancozeb 75% WP + Zinc",price:"₹260/kg",tank:"2.5g per litre water",drone:"500g per acre",steps:["Spray Mancozeb (2.5g/L) + Zinc Sulfate (1g/L)","Repeat spray after 10 days if symptoms persist","Keep field borders clean of weeds"]},
+  "Corn Gray leaf spot":{medicine:"Azoxystrobin 23% SC",price:"₹900/L",tank:"1ml per litre water",drone:"250ml per acre",steps:["Spray upon spotting rectangular gray spots on lower leaves","Repeat in 15 days under high humidity conditions","Deep plow before next planting season"]},
+  "Corn Healthy":{medicine:"Not Required",price:"-",tank:"-",drone:"-",steps:["Corn foliage is clean and healthy","Maintain balanced NPK fertilizer schedule"]},
+  "Corn Insects Damages":{medicine:"Chlorantraniliprole 18.5% SC",price:"₹1200/100ml",tank:"0.4ml per litre water",drone:"60ml per acre",steps:["Spray directly into the crop whorl cone","Set up 10 pheromone traps per acre","Apply Bacillus thuringiensis (Bt) as organic control"]},
+  "Corn Mildew":{medicine:"Metalaxyl + Mancozeb WP",price:"₹410/kg",tank:"2.5g per litre water",drone:"500g per acre",steps:["Spray at initial appearance of symptoms","Remove severely infected plants from field","Avoid dense or close planting arrangements"]},
+  "Corn Purple Discoloration":{medicine:"19-19-19 Foliar / DAP 2%",price:"₹35/kg",tank:"10g per litre water",drone:"1kg per acre",steps:["Indicates Phosphorus nutritional deficiency","Spray 19-19-19 WSF (10g/L) to restore leaf greenness","Ensure adequate soil moisture at root zone"]},
+  "Tomato Brown Spots":{medicine:"Chlorothalonil 75% WP",price:"₹380/kg",tank:"2g per litre water",drone:"400g per acre",steps:["Prune and remove infected lower leaves","Foliar spray Chlorothalonil (2g/L)","Stake plants upright to improve air circulation"]},
+  "Tomato bacterial wilt":{medicine:"Streptocycline + Copper Oxychloride",price:"₹320/kg",tank:"2.5g per litre water",drone:"500g per acre",steps:["Uproot and burn wilted plants immediately","Drench surrounding soil with Copper + Streptocycline","Rotate crop with non-host plants for 2 years"]},
+  "Tomato blight leaf":{medicine:"Metalaxyl 8% + Mancozeb 64% WP",price:"₹410/kg",tank:"2.5g per litre water",drone:"500g per acre",steps:["Spray immediately upon detecting water-soaked brown spots","Repeat spray every 7-10 days during rainy weather","Use drip irrigation to avoid leaf wetting"]},
+  "Tomato healthy":{medicine:"Not Required",price:"-",tank:"-",drone:"-",steps:["Tomato crop foliage is healthy and vigorous","Apply Panchagavya 3% as an organic immunity booster"]},
+  "Tomato leaf mosaic virus":{medicine:"Imidacloprid 17.8% SL (Vector)",price:"₹280/100ml",tank:"0.3ml per litre water",drone:"80ml per acre",steps:["Discard mosaic-mottled plants in sealed bags immediately","Disinfect pruning tools with TSP solution","Control aphid insect vectors with Imidacloprid spray"]},
+  "Tomato leaf yellow virus":{medicine:"Thiamethoxam 25% WG",price:"₹360/100g",tank:"0.5g per litre water",drone:"100g per acre",steps:["Whitefly vector control is the highest priority","Install 20 yellow sticky traps per acre at canopy height","Use reflective silver mulch during early seedling stage"]},
+  "Rice Blast":{medicine:"Tricyclazole 75% WP (Beam)",price:"₹480/kg",tank:"0.6g per litre water",drone:"120g per acre",steps:["Spray Tricyclazole at first diamond-shaped lesions on leaves","Repeat after 10-12 days if humidity is high","Avoid excess nitrogen fertilizer","Maintain 2-3cm water level during vegetative phase"]},
+  "Rice Brown Spot":{medicine:"Mancozeb 75% WP",price:"₹260/kg",tank:"2.5g per litre water",drone:"500g per acre",steps:["Spray Mancozeb at tillering and booting stage","Brown spot linked to Potassium deficiency — apply K2O 30kg/acre","Repeat every 12-14 days during humid weather"]},
+  "Rice Bacterial Blight":{medicine:"Copper Oxychloride 50% WP + Streptocycline",price:"₹320/kg",tank:"3g COC + 0.1g Streptocycline/L",drone:"600g COC per acre",steps:["Remove and destroy water-soaked leaves immediately","Spray Copper Oxychloride + Streptocycline in early morning","Switch to intermittent irrigation — avoid flooding","Use resistant varieties (IR-64, Swarna Sub-1) next season"]},
+  "Rice Sheath Rot":{medicine:"Carbendazim 50% WP",price:"₹390/kg",tank:"1g per litre water",drone:"250g per acre",steps:["Spray Carbendazim targeting the sheath area at booting stage","Avoid dense planting to improve air circulation","Drain field briefly to reduce fungal humidity"]},
+  "Rice Neck Rot":{medicine:"Tricyclazole 75% WP",price:"₹520/100g",tank:"0.6g per litre water",drone:"120g per acre",steps:["Preventive Tricyclazole spray at boot leaf stage (10 days before heading)","Repeat at 50% heading stage — most critical window","Avoid late Nitrogen application near flowering"]},
+  "Rice Tungro":{medicine:"Carbofuran 3G / Imidacloprid 17.8% SL",price:"₹280/100ml",tank:"0.5ml per litre water",drone:"100ml per acre",steps:["Apply Carbofuran 3G at transplanting to control leafhoppers","Spray Imidacloprid 0.5ml/L to suppress leafhopper vectors","Uproot and destroy tungro-infected plants immediately","Use tungro-tolerant varieties (TKM9, IR-36) next season"]},
+  "Rice Healthy":{medicine:"Not Required",price:"-",tank:"-",drone:"-",steps:["Rice crop is healthy with no pathogen detected","Maintain NPK 120:60:40 kg/acre at proper growth stages","Scout weekly for leafhoppers and early blast lesions"]}
 };
 
-var selectedFile = null;
-var cameraStream = null;
+var selectedFile=null,cameraStream=null;
+var authToken=localStorage.getItem('leafscout_token')||'';
+var currentScanReport=null;
 
-var uploadBox = document.getElementById('uploadBox');
-var cameraBox = document.getElementById('cameraBox');
-var btnUploadTab = document.getElementById('btnUploadTab');
-var btnCameraTab = document.getElementById('btnCameraTab');
-var fileInput = document.getElementById('fileInput');
-var video = document.getElementById('video');
-var btnStartCam = document.getElementById('btnStartCam');
-var btnCapture = document.getElementById('btnCapture');
-var hiddenCanvas = document.getElementById('hiddenCanvas');
-var previewBox = document.getElementById('previewBox');
-var previewImg = document.getElementById('previewImg');
-var overlay = document.getElementById('overlay');
-var btnDetect = document.getElementById('btnDetect');
-var statusEl = document.getElementById('status');
-var resultBox = document.getElementById('resultBox');
-
-btnUploadTab.onclick = function () {
-  btnUploadTab.classList.add('active');
-  btnCameraTab.classList.remove('active');
-  uploadBox.classList.add('show');
-  cameraBox.classList.remove('show');
-  stopCamera();
-};
-
-btnCameraTab.onclick = function () {
-  btnCameraTab.classList.add('active');
-  btnUploadTab.classList.remove('active');
-  cameraBox.classList.add('show');
-  uploadBox.classList.remove('show');
-};
-
-btnStartCam.onclick = function () {
-  navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } })
-    .then(function (stream) {
-      cameraStream = stream;
-      video.srcObject = stream;
-      btnCapture.disabled = false;
-      btnStartCam.textContent = "Camera On";
-    })
-    .catch(function (err) {
-      alert("Could not access camera: " + err.message);
-    });
-};
-
-function stopCamera() {
-  if (cameraStream) {
-    cameraStream.getTracks().forEach(function (t) { t.stop(); });
-    cameraStream = null;
-    btnCapture.disabled = true;
-    btnStartCam.textContent = "Start Camera";
+// === CROP MODE (Main: Cassava/Corn/Tomato vs Rice) ===
+window.leafscoutCropMode = 'main';
+function setCropMode(mode){
+  window.leafscoutCropMode = mode;
+  var btnMain = document.getElementById('btnCropMain');
+  var btnRice = document.getElementById('btnCropRice');
+  var notice  = document.getElementById('riceModeNotice');
+  if(mode === 'rice'){
+    btnRice.style.background = 'rgba(245,158,11,0.22)';
+    btnRice.style.borderColor = '#F59E0B';
+    btnRice.style.color = '#FCD34D';
+    btnMain.style.background = '';
+    btnMain.style.borderColor = '';
+    btnMain.style.color = '';
+    notice.style.display = 'block';
+  } else {
+    btnMain.style.background = 'rgba(16,185,129,0.22)';
+    btnMain.style.borderColor = 'var(--neon)';
+    btnMain.style.color = '#fff';
+    btnRice.style.background = '';
+    btnRice.style.borderColor = '';
+    btnRice.style.color = '';
+    notice.style.display = 'none';
   }
 }
-
-btnCapture.onclick = function () {
-  hiddenCanvas.width = video.videoWidth;
-  hiddenCanvas.height = video.videoHeight;
-  hiddenCanvas.getContext('2d').drawImage(video, 0, 0);
-  hiddenCanvas.toBlob(function (blob) {
-    selectedFile = new File([blob], "capture.jpg", { type: "image/jpeg" });
-    showPreview(URL.createObjectURL(blob));
-  }, 'image/jpeg', 0.9);
-};
-
-fileInput.onchange = function (e) {
-  var f = e.target.files[0];
-  if (!f) return;
-  selectedFile = f;
-  var reader = new FileReader();
-  reader.onload = function (evt) { showPreview(evt.target.result); };
-  reader.readAsDataURL(f);
-};
-
-function showPreview(url) {
-  previewImg.src = url;
-  previewImg.onload = function () {
-    overlay.width = previewImg.clientWidth;
-    overlay.height = previewImg.clientHeight;
-    overlay.getContext('2d').clearRect(0, 0, overlay.width, overlay.height);
-  };
-  previewBox.style.display = 'block';
-  btnDetect.disabled = false;
-  resultBox.innerHTML = '';
+function setRiceModeAndSample(){
+  setCropMode('rice');
+  loadSampleLeaf('Rice Blast');
 }
 
-btnDetect.onclick = function () {
-  if (!selectedFile) return;
 
-  statusEl.style.display = 'block';
-  resultBox.innerHTML = '';
-  btnDetect.disabled = true;
+var pageInput=document.getElementById('pageInput');
+var pageOutput=document.getElementById('pageOutput');
+var nodeStep1=document.getElementById('nodeStep1');
+var nodeStep2=document.getElementById('nodeStep2');
 
-  var formData = new FormData();
-  formData.append('file', selectedFile);
+var uploadBox=document.getElementById('uploadBox');
+var cameraBox=document.getElementById('cameraBox');
+var btnUploadTab=document.getElementById('btnUploadTab');
+var btnCameraTab=document.getElementById('btnCameraTab');
+var dropzoneLabel=document.getElementById('dropzoneLabel');
+var fileInput=document.getElementById('fileInput');
+var video=document.getElementById('video');
+var btnStartCam=document.getElementById('btnStartCam');
+var btnCapture=document.getElementById('btnCapture');
+var hiddenCanvas=document.getElementById('hiddenCanvas');
+var previewWrap=document.getElementById('previewWrap');
+var inputPreviewImg=document.getElementById('inputPreviewImg');
+var btnRemoveImg=document.getElementById('btnRemoveImg');
+var btnDetect=document.getElementById('btnDetect');
+var statusEl=document.getElementById('status');
+var outputPreviewImg=document.getElementById('outputPreviewImg');
+var overlayCanvas=document.getElementById('overlay');
+var resultBox=document.getElementById('resultBox');
+var detCountBadge=document.getElementById('detCountBadge');
 
-  fetch('/predict', { method: 'POST', body: formData })
-    .then(function (res) { return res.json(); })
-    .then(function (data) {
-      statusEl.style.display = 'none';
-      btnDetect.disabled = false;
+btnUploadTab.onclick=function(){
+  btnUploadTab.classList.add('active');btnCameraTab.classList.remove('active');
+  uploadBox.classList.add('show');cameraBox.classList.remove('show');stopCamera();
+};
+btnCameraTab.onclick=function(){
+  btnCameraTab.classList.add('active');btnUploadTab.classList.remove('active');
+  cameraBox.classList.add('show');uploadBox.classList.remove('show');
+};
 
-      if (!data.detections || data.detections_count === 0) {
-        resultBox.innerHTML = '<div class="no-result">No disease detected. Try a clearer photo of a single leaf.</div>';
-        return;
-      }
+dropzoneLabel.ondragover=function(e){e.preventDefault();dropzoneLabel.classList.add('dragover')};
+dropzoneLabel.ondragleave=function(){dropzoneLabel.classList.remove('dragover')};
+dropzoneLabel.ondrop=function(e){e.preventDefault();dropzoneLabel.classList.remove('dragover');if(e.dataTransfer.files&&e.dataTransfer.files[0])handleFile(e.dataTransfer.files[0])};
 
-      var scaleX = previewImg.clientWidth / data.image_width;
-      var scaleY = previewImg.clientHeight / data.image_height;
-      var ctx = overlay.getContext('2d');
-      ctx.clearRect(0, 0, overlay.width, overlay.height);
-      ctx.strokeStyle = '#F2A65A';
-      ctx.lineWidth = 3;
+btnStartCam.onclick=function(){
+  navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}})
+    .then(function(s){cameraStream=s;video.srcObject=s;btnCapture.disabled=false;btnStartCam.textContent="📷 Camera Live"})
+    .catch(function(err){alert("Camera error: "+err.message)});
+};
+function stopCamera(){if(cameraStream){cameraStream.getTracks().forEach(function(t){t.stop()});cameraStream=null;btnCapture.disabled=true;btnStartCam.textContent="📷 Start Camera"}}
 
-      var html = '';
-      data.detections.forEach(function (det) {
-        var x1 = det.bbox.x1 * scaleX, y1 = det.bbox.y1 * scaleY;
-        var w = (det.bbox.x2 - det.bbox.x1) * scaleX, h = (det.bbox.y2 - det.bbox.y1) * scaleY;
-        ctx.strokeRect(x1, y1, w, h);
+btnCapture.onclick=function(){
+  hiddenCanvas.width=video.videoWidth;hiddenCanvas.height=video.videoHeight;
+  hiddenCanvas.getContext('2d').drawImage(video,0,0);
+  hiddenCanvas.toBlob(function(blob){handleFile(new File([blob],"camera_capture.jpg",{type:"image/jpeg"}));},'image/jpeg',0.95);
+};
+fileInput.onchange=function(e){if(e.target.files[0])handleFile(e.target.files[0])};
 
-        var t = TREATMENTS[det.class_name] || { medicine: "Not available", price: "-", tank: "-", drone: "-", steps: ["Consult a local agricultural officer for guidance."] };
-        var pct = (det.confidence * 100).toFixed(1);
+function handleFile(file){
+  selectedFile=file;
+  var rd=new FileReader();
+  rd.onload=function(ev){inputPreviewImg.src=ev.target.result;previewWrap.style.display='block';btnDetect.disabled=false};
+  rd.readAsDataURL(file);
+}
+btnRemoveImg.onclick=function(){selectedFile=null;fileInput.value='';inputPreviewImg.src='';previewWrap.style.display='none';btnDetect.disabled=true};
 
-        var stepsHtml = t.steps.map(function (s, i) {
-          return '<div class="step-item"><div class="step-num">' + (i + 1) + '</div><div class="step-text">' + s + '</div></div>';
-        }).join('');
-
-        html += '<div class="result">' +
-          '<h2>' + det.class_name + '</h2>' +
-          '<div class="conf-row"><div class="conf-track"><div class="conf-fill" style="width:' + pct + '%;"></div></div><span class="conf-text">' + pct + '%</span></div>' +
-          '<div class="subheading">Treatment</div>' +
-          '<div class="info-row"><span>Medicine</span><span>' + t.medicine + '</span></div>' +
-          '<div class="info-row"><span>Price</span><span>' + t.price + '</span></div>' +
-          '<div class="info-row"><span>Tank / Farmer spray</span><span>' + t.tank + '</span></div>' +
-          '<div class="info-row"><span>Drone spray</span><span>' + t.drone + '</span></div>' +
-          '<div class="subheading">What to do next</div>' +
-          '<div class="steps">' + stepsHtml + '</div>' +
-        '</div>';
-      });
-      html += '<div class="warn">SAMPLE DATA - medicine, price, dosage and steps shown are illustrative for this academic project. Verify with a licensed agricultural officer before real-world use.</div>';
-      resultBox.innerHTML = html;
-    })
-    .catch(function (err) {
-      statusEl.style.display = 'none';
-      btnDetect.disabled = false;
-      resultBox.innerHTML = '<div class="no-result">Could not reach the server. Please try again.</div>';
-      console.error(err);
+function loadSampleLeaf(type){
+  var c=document.createElement('canvas');c.width=420;c.height=420;
+  var ctx=c.getContext('2d');
+  ctx.fillStyle='#040B06';ctx.fillRect(0,0,420,420);
+  ctx.beginPath();ctx.moveTo(210,50);ctx.bezierCurveTo(350,120,370,285,210,380);ctx.bezierCurveTo(50,285,70,120,210,50);
+  ctx.fillStyle=(type.indexOf('Healthy')!==-1)?'#1A6B3A':'#255C38';ctx.fill();
+  ctx.strokeStyle='#10B981';ctx.lineWidth=3;ctx.stroke();
+  ctx.beginPath();ctx.moveTo(210,50);ctx.lineTo(210,380);ctx.strokeStyle='#34D399';ctx.lineWidth=3;ctx.stroke();
+  for(var i=110;i<=330;i+=45){
+    ctx.beginPath();ctx.moveTo(210,i);ctx.lineTo(290,i-22);ctx.moveTo(210,i);ctx.lineTo(130,i-22);
+    ctx.strokeStyle='rgba(52,211,153,0.38)';ctx.lineWidth=2;ctx.stroke();
+  }
+  if(type.indexOf('Healthy')===-1){
+    [[165,185,22],[248,225,28],[190,275,17],[225,160,14]].forEach(function(s){
+      ctx.beginPath();ctx.arc(s[0],s[1],s[2],0,Math.PI*2);
+      ctx.fillStyle='#B45309';ctx.fill();
+      ctx.beginPath();ctx.arc(s[0]+3,s[1]+3,s[2]*0.55,0,Math.PI*2);
+      ctx.fillStyle='#78350F';ctx.fill();
     });
+  }
+  c.toBlob(function(blob){handleFile(new File([blob],type.replace(/\s+/g,'_').toLowerCase()+'_sample.jpg',{type:'image/jpeg'}))},'image/jpeg',0.95);
+}
+
+function showPage1(){pageInput.classList.add('show');pageOutput.classList.remove('show');nodeStep1.classList.add('active');nodeStep2.classList.remove('active')}
+function showPage2(){pageInput.classList.remove('show');pageOutput.classList.add('show');nodeStep1.classList.remove('active');nodeStep2.classList.add('active')}
+
+document.getElementById('btnBackToInput').onclick=function(){showPage1()};
+
+// === HEALTH METER ===
+function calculatePlantHealth(uniqueDiseases,totalSpots){
+  if(!uniqueDiseases||uniqueDiseases.length===0)return{score:95,status:"Excellent",statusClass:"healthy",statusColor:"#10B981",severityLabel:"No Lesions",urgency:"🌿 Leaf is healthy with no detectable pathogen lesions. Routine maintenance recommended.",lesionDensity:"0 spots",leafAreaLoss:"0%"};
+  var isHealthy=uniqueDiseases.some(function(d){return d.class_name.toLowerCase().indexOf("healthy")!==-1});
+  if(isHealthy&&uniqueDiseases.length===1)return{score:98,status:"Optimal Health",statusClass:"healthy",statusColor:"#10B981",severityLabel:"Clean Foliage",urgency:"🌿 Foliage is vigorous and healthy. No chemical treatment required.",lesionDensity:"0 spots",leafAreaLoss:"0%"};
+  var worst="Medium";
+  uniqueDiseases.forEach(function(d){if(d.severity==="High")worst="High";else if(d.severity==="Low"&&worst!=="High")worst="Low"});
+  var base=75;if(worst==="High")base=40;else if(worst==="Low")base=82;
+  var score=Math.max(12,base-Math.min(30,totalSpots*5));
+  var status="Moderate Stress",statusClass="moderate",statusColor="#F59E0B",urgency="⚠️ Moderate pathogen presence. Foliar spray recommended within 4-5 days.";
+  if(score>=80){status="Mild Stress";statusClass="healthy";statusColor="#10B981";urgency="🟢 Early-stage symptoms. Organic bio-fungicide or neem oil is sufficient."}
+  else if(score<45){status="Critical Infection";statusClass="critical";statusColor="#F43F5E";urgency="🚨 Severe infection! Immediate foliar treatment required within 24-48 hours to prevent crop loss."}
+  return{score:Math.round(score),status:status,statusClass:statusClass,statusColor:statusColor,severityLabel:worst==="High"?"High Severity":"Moderate",urgency:urgency,lesionDensity:totalSpots+" spot(s)",leafAreaLoss:Math.min(65,(totalSpots*4.5)).toFixed(0)+"%"};
+}
+
+function renderHealthMeterHTML(h){
+  var r=48,circ=2*Math.PI*r;
+  return '<div class="hmcard">'+
+    '<div class="hmcard-hd"><div class="hmcard-title"><svg width="17" height="17" viewBox="0 0 24 24" fill="'+h.statusColor+'"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>Plant Health Gauge</div>'+
+    '<div class="hmbadge '+h.statusClass+'">● '+h.status+'</div></div>'+
+    '<div class="hm-main">'+
+    '<div class="gauge-box"><svg class="gauge-svg" viewBox="0 0 120 120"><circle class="gauge-track" cx="60" cy="60" r="'+r+'"></circle><circle id="healthGaugeProgress" class="gauge-prog" cx="60" cy="60" r="'+r+'" stroke="'+h.statusColor+'" stroke-dasharray="'+circ+'" stroke-dashoffset="'+circ+'"></circle></svg>'+
+    '<div class="gauge-inner"><div class="gauge-val" id="gaugeScoreCounter">0%</div><div class="gauge-lbl">Health Index</div></div></div>'+
+    '<div class="hm-details"><div class="hm-metrics">'+
+    '<div class="hm-metric"><div class="hm-mlabel">Infection Level</div><div class="hm-mval" style="color:'+h.statusColor+';">'+h.severityLabel+'</div></div>'+
+    '<div class="hm-metric"><div class="hm-mlabel">Lesion Count</div><div class="hm-mval">'+h.lesionDensity+'</div></div>'+
+    '<div class="hm-metric"><div class="hm-mlabel">Area Impact</div><div class="hm-mval">'+h.leafAreaLoss+'</div></div>'+
+    '<div class="hm-metric"><div class="hm-mlabel">Status</div><div class="hm-mval">'+h.status+'</div></div>'+
+    '</div><div class="hm-notice">'+h.urgency+'</div></div></div></div>';
+}
+
+function animateHealthMeter(target){
+  var r=48,circ=2*Math.PI*r;
+  var el=document.getElementById('healthGaugeProgress');
+  var cEl=document.getElementById('gaugeScoreCounter');
+  if(!el||!cEl)return;
+  setTimeout(function(){el.style.strokeDashoffset=circ-(target/100)*circ},100);
+  var cur=0;var tm=setInterval(function(){cur++;if(cur>=target){cur=target;clearInterval(tm)}cEl.textContent=cur+'%'},Math.max(12,1400/Math.max(1,target)));
+}
+
+// === DOSAGE ===
+// === DETECT ===
+btnDetect.onclick=function(){
+  if(!selectedFile)return;
+  statusEl.style.display='block';btnDetect.disabled=true;resultBox.innerHTML='';
+  var fd=new FormData();fd.append('file',selectedFile);
+  var hdrs={};if(authToken)hdrs['Authorization']='Bearer '+authToken;
+  var cropMode = window.leafscoutCropMode || 'main';
+  var endpoint = (cropMode === 'rice') ? '/predict-rice' : '/predict';
+  fetch(endpoint,{method:'POST',body:fd,headers:hdrs})
+    .then(function(r){return r.json()})
+    .then(function(data){
+      statusEl.style.display='none';btnDetect.disabled=false;
+      outputPreviewImg.src=inputPreviewImg.src;
+      outputPreviewImg.onload=function(){
+        overlayCanvas.width=outputPreviewImg.clientWidth;overlayCanvas.height=outputPreviewImg.clientHeight;
+        var ctx=overlayCanvas.getContext('2d');ctx.clearRect(0,0,overlayCanvas.width,overlayCanvas.height);
+        if(data.is_plant===false||data.error_code){
+          detCountBadge.textContent="0 Detections";
+          resultBox.innerHTML='<div class="no-detect"><div style="font-size:36px;margin-bottom:10px;">⚠️</div><div style="font-weight:800;color:#F59E0B;font-size:15px;margin-bottom:6px;">'+escHtml(data.message||'No plant leaf detected')+'</div><div style="font-size:12.5px;color:var(--dim);line-height:1.5;">LeafScout works with Cassava, Corn, Tomato and Rice (Paddy) leaves. Upload a clear crop leaf photo.</div></div>';
+          showPage2();return;
+        }
+        if(!data.detections||data.detections_count===0){
+          detCountBadge.textContent="0 Detections";
+          resultBox.innerHTML='<div class="no-detect"><div style="font-size:36px;margin-bottom:10px;">🍃</div><div>No disease patterns detected.<br>Please ensure the leaf photo is clear and well-lit.</div></div>';
+          showPage2();return;
+        }
+        var scX=outputPreviewImg.clientWidth/data.image_width,scY=outputPreviewImg.clientHeight/data.image_height;
+        ctx.strokeStyle='#00F59B';ctx.lineWidth=3;
+        data.detections.forEach(function(det){
+          var x1=det.bbox.x1*scX,y1=det.bbox.y1*scY,w=(det.bbox.x2-det.bbox.x1)*scX,h=(det.bbox.y2-det.bbox.y1)*scY;
+          ctx.strokeRect(x1,y1,w,h);
+          ctx.fillStyle='rgba(0,245,155,0.85)';ctx.font='bold 12px Outfit';
+          ctx.fillText(det.class_name+' '+Math.round(det.confidence*100)+'%',x1+4,y1+14);
+        });
+        var grouped={};
+        data.detections.forEach(function(det){
+          var nm=det.class_name;
+          if(!grouped[nm]){
+            var fb=TREATMENTS[nm]||{medicine:"N/A",price:"-",tank:"-",drone:"-",steps:["Consult an agricultural officer for guidance."]};
+            var trt=det.treatment||{};
+            grouped[nm]={class_name:nm,maxConfidence:det.confidence,spotsCount:1,severity:trt.severity||"Medium",chemical_medicine:trt.chemical_medicine||fb.medicine,organic_medicine:trt.organic_medicine||"Neem oil organic spray",price:trt.price||fb.price,tank_dose:trt.tank_dose||fb.tank,drone_dose:trt.drone_dose||fb.drone,steps:trt.steps||fb.steps};
+          }else{grouped[nm].spotsCount++;if(det.confidence>grouped[nm].maxConfidence)grouped[nm].maxConfidence=det.confidence}
+        });
+        var uDiseases=Object.values(grouped).sort(function(a,b){return b.maxConfidence-a.maxConfidence});
+        currentScanReport={filename:selectedFile?selectedFile.name:'leaf_scan.jpg',date:new Date(),totalSpots:data.detections_count,diseases:uDiseases};
+        var uc=uDiseases.length;
+        detCountBadge.textContent=uc+(uc===1?' Disease Identified':' Diseases Identified')+' ('+data.detections_count+' spots)';
+        
+        var userSaveNotice='';
+        if(data.saved_to_user){
+          userSaveNotice='<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:12px 16px;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.35);border-radius:12px;margin-bottom:16px;">'+
+            '<span style="color:var(--neon);font-weight:700;font-size:13px;">✅ Scan saved to your account (@'+escHtml(data.saved_to_user)+')</span>'+
+            '<button onclick="openUserActivityModal()" style="background:rgba(16,185,129,0.22);border:1px solid var(--neon);color:#fff;padding:6px 12px;border-radius:8px;font-size:12px;cursor:pointer;font-weight:700;">View My Scans →</button>'+
+            '</div>';
+        } else {
+          userSaveNotice='<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:12px 16px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.28);border-radius:12px;margin-bottom:16px;">'+
+            '<span style="color:#FCD34D;font-size:13px;">💡 <a href="javascript:void(0)" onclick="openAuthModal(\'login\')" style="color:#fff;font-weight:bold;text-decoration:underline;">Sign in</a> to save this scan to your personal account dashboard.</span>'+
+            '</div>';
+        }
+
+        var health=calculatePlantHealth(uDiseases,data.detections_count);
+        var html=userSaveNotice+renderHealthMeterHTML(health);
+        uDiseases.forEach(function(d){
+          var pct=(d.maxConfidence*100).toFixed(1);
+          var stepsHtml=d.steps.map(function(s,i){return'<div class="step-item"><div class="step-num">'+(i+1)+'</div><div class="step-txt">'+escHtml(s)+'</div></div>'}).join('');
+          var spotBadge='<div style="font-family:JetBrains Mono,monospace;font-size:10.5px;color:var(--dim);display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);padding:3px 9px;border-radius:12px;margin-top:4px;">🎯 '+d.spotsCount+' spot(s)</div>';
+          html+='<div class="rcard">'+
+            '<div class="rcard-head"><div><div class="rcard-name">'+escHtml(d.class_name)+'</div>'+spotBadge+'</div><span class="confbadge">'+pct+'% Confidence</span></div>'+
+            '<div class="confbar"><div class="confbar-fill" style="width:'+pct+'%;"></div></div>'+
+            '<div class="sec-lbl">Prescription Details</div>'+
+            '<div class="info-grid">'+
+            '<div class="info-row"><span>💊 Chemical Medicine</span><span style="color:var(--p2);">'+escHtml(d.chemical_medicine)+'</span></div>'+
+            '<div class="info-row"><span>🌱 Organic Alternative</span><span style="color:#A7F3D0;">'+escHtml(d.organic_medicine)+'</span></div>'+
+            '<div class="info-row"><span>💰 Estimated Cost</span><span>'+escHtml(d.price)+'</span></div>'+
+            '<div class="info-row"><span>💧 Tank Dosage</span><span>'+escHtml(d.tank_dose)+'</span></div>'+
+            '<div class="info-row"><span>🚁 Drone Dosage</span><span>'+escHtml(d.drone_dose)+'</span></div>'+
+            '</div>'+
+            '<div class="sec-lbl">Treatment Steps</div>'+
+            '<div class="step-list">'+stepsHtml+'</div>'+
+          '</div>';
+        });
+        html+='<div class="export-card">'+
+          '<div class="export-title"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>Prescription Download</div>'+
+          '<div class="export-btns">'+
+          '<button onclick="downloadPrescriptionPDF()" class="ebtn ebtn-pdf">📄 Download PDF</button>'+
+          '<button onclick="downloadPrescriptionTXT()" class="ebtn ebtn-txt">💾 Save as .txt</button>'+
+          '</div></div>';
+        html+='<div class="disclaimer">⚠️ NOTICE: Always consult a local agricultural extension officer or agronomist for critical crop interventions.</div>';
+        resultBox.innerHTML=html;
+        animateHealthMeter(health.score);
+        showPage2();
+      };
+    })
+    .catch(function(err){statusEl.style.display='none';btnDetect.disabled=false;alert("Error: Unable to reach backend server.");console.error(err)});
 };
 
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', function() {
-    navigator.serviceWorker.register('/service-worker.js').catch(function(){});
-  });
+// === AUTH ===
+function openAuthModal(tab){switchAuthTab(tab||'login');document.getElementById('authModal').classList.add('open')}
+function closeAuthModal(){document.getElementById('authModal').classList.remove('open')}
+function switchAuthTab(tab){
+  var lp=document.getElementById('authLoginPane'),rp=document.getElementById('authRegisterPane');
+  var tl=document.getElementById('authTabLogin'),tr=document.getElementById('authTabRegister');
+  var msg=document.getElementById('authMsgBox');msg.textContent='';msg.className='auth-msg';
+  if(tab==='register'){lp.style.display='none';rp.style.display='block';tl.classList.remove('active');tr.classList.add('active')}
+  else{lp.style.display='block';rp.style.display='none';tl.classList.add('active');tr.classList.remove('active')}
 }
-</script>
+function doLogin(){
+  var u=document.getElementById('loginUsername').value.trim(),p=document.getElementById('loginPassword').value,msg=document.getElementById('authMsgBox');
+  if(!u||!p){msg.textContent='Please enter both username and password.';msg.className='auth-msg error';return}
+  var fd=new FormData();fd.append('username',u);fd.append('password',p);
+  fetch('/login',{method:'POST',body:fd})
+    .then(function(r){if(!r.ok)return r.json().then(function(d){throw new Error(d.detail||'Login failed')});return r.json()})
+    .then(function(data){
+      authToken=data.access_token;
+      localStorage.setItem('leafscout_token',authToken);
+      localStorage.setItem('leafscout_username',u);
+      updateHeaderAuthUI();
+      closeAuthModal();
+      openUserActivityModal();
+    })
+    .catch(function(err){msg.textContent=err.message;msg.className='auth-msg error'});
+}
+function doRegister(){
+  var u=document.getElementById('regUsername').value.trim(),p=document.getElementById('regPassword').value,p2=document.getElementById('regPassword2').value,msg=document.getElementById('authMsgBox');
+  if(!u||!p){msg.textContent='Please fill all fields.';msg.className='auth-msg error';return}
+  if(p!==p2){msg.textContent='Passwords do not match.';msg.className='auth-msg error';return}
+  fetch('/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,password:p})})
+    .then(function(r){if(!r.ok)return r.json().then(function(d){throw new Error(d.detail||'Registration failed')});return r.json()})
+    .then(function(){msg.textContent='Account created! Signing in...';msg.className='auth-msg success';document.getElementById('loginUsername').value=u;document.getElementById('loginPassword').value=p;setTimeout(doLogin,600)})
+    .catch(function(err){msg.textContent=err.message;msg.className='auth-msg error'});
+}
+function doLogout(){
+  authToken='';
+  localStorage.removeItem('leafscout_token');
+  localStorage.removeItem('leafscout_username');
+  updateHeaderAuthUI();
+  closeUserActivityModal();
+}
+function updateHeaderAuthUI(){
+  var ab=document.getElementById('authBtn'),um=document.getElementById('userMenu'),ud=document.getElementById('usernameDisplay');
+  var su=localStorage.getItem('leafscout_username');
+  if(authToken&&su){ab.style.display='none';um.style.display='flex';ud.textContent=su}
+  else{ab.style.display='block';um.style.display='none'}
+}
 
+// === USER ACTIVITY DASHBOARD ===
+function openUserActivityModal(){
+  document.getElementById('userActivityModal').classList.add('open');
+  loadUserActivity();
+}
+function closeUserActivityModal(){
+  document.getElementById('userActivityModal').classList.remove('open');
+}
+function loadUserActivity(){
+  var box=document.getElementById('userActivityContent');
+  if(!authToken){
+    box.innerHTML='<div style="text-align:center;padding:36px 16px;">'+
+      '<div style="font-size:44px;margin-bottom:12px;">🔒</div>'+
+      '<div style="font-family:\'Outfit\',sans-serif;font-weight:800;font-size:18px;color:#fff;margin-bottom:8px;">Sign In to View Your Scans</div>'+
+      '<div style="font-size:13px;color:var(--dim);line-height:1.5;max-width:360px;margin:0 auto 20px;">Every crop leaf you scan is automatically saved to your user profile so you can monitor plant health over time.</div>'+
+      '<button class="btn-primary" style="max-width:220px;margin:0 auto;" onclick="closeUserActivityModal();openAuthModal(\'login\')">Sign In / Register</button>'+
+      '</div>';
+    return;
+  }
+  box.innerHTML='<div style="text-align:center;padding:36px 16px;color:var(--neon);"><span class="spinner" style="border-top-color:var(--neon);"></span>Loading your scan activity...</div>';
+  fetch('/user/activity',{headers:{'Authorization':'Bearer '+authToken}})
+    .then(function(r){
+      if(r.status===401){doLogout();loadUserActivity();throw new Error("Session expired. Please log in again.")}
+      if(!r.ok)return r.json().then(function(d){throw new Error(d.detail||'Failed to load activity')});
+      return r.json();
+    })
+    .then(function(data){renderUserActivity(data)})
+    .catch(function(err){
+      box.innerHTML='<div style="text-align:center;padding:30px 16px;color:#FDA4AF;">⚠️ '+escHtml(err.message)+'</div>';
+    });
+}
+function renderUserActivity(data){
+  var box=document.getElementById('userActivityContent');
+  var uname=data.username||localStorage.getItem('leafscout_username')||'Farmer';
+  var stats=data.stats||{total_scans:0,diseased_count:0,healthy_count:0};
+  var scans=data.scans||[];
+  var initial=uname.charAt(0).toUpperCase();
+
+  var headerHtml='<div class="user-act-head">'+
+    '<div class="uact-user-info">'+
+      '<div class="uact-avatar">'+initial+'</div>'+
+      '<div>'+
+        '<div class="uact-name">👤 '+escHtml(uname)+'</div>'+
+        '<div class="uact-meta">Personal Account · Active Farmer</div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="uact-stats">'+
+      '<div class="ustat-chip"><div class="ustat-num">'+stats.total_scans+'</div><div class="ustat-lbl">Scans</div></div>'+
+      '<div class="ustat-chip"><div class="ustat-num" style="color:#F87171;">'+stats.diseased_count+'</div><div class="ustat-lbl">Diseased</div></div>'+
+      '<div class="ustat-chip"><div class="ustat-num" style="color:var(--neon);">'+stats.healthy_count+'</div><div class="ustat-lbl">Healthy</div></div>'+
+    '</div>'+
+    '</div>';
+
+  if(scans.length===0){
+    box.innerHTML=headerHtml+'<div style="text-align:center;padding:36px 16px;color:var(--dim);">'+
+      '<div style="font-size:42px;margin-bottom:12px;">🍃</div>'+
+      '<div style="font-family:\'Outfit\',sans-serif;font-weight:800;font-size:16px;color:#fff;margin-bottom:6px;">No Scans Saved Yet</div>'+
+      '<div style="font-size:13px;color:var(--dim);max-width:340px;margin:0 auto 18px;line-height:1.5;">When you scan a leaf from the home screen, your diagnosis and treatment recommendations will appear here.</div>'+
+      '<button class="btn-primary" style="max-width:190px;margin:0 auto;padding:9px 18px;font-size:13px;" onclick="closeUserActivityModal();showPage1();">📸 Scan a Leaf Now</button>'+
+      '</div>';
+    return;
+  }
+
+  var listHtml='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">'+
+    '<span style="font-family:\'Outfit\',sans-serif;font-weight:800;font-size:14px;color:#fff;">Recent Diagnostic Scans ('+scans.length+')</span>'+
+    '<button onclick="loadUserActivity()" style="background:none;border:none;color:var(--p2);font-size:12px;cursor:pointer;display:flex;align-items:center;gap:4px;">🔄 Refresh</button>'+
+    '</div><div class="uact-list">';
+
+  scans.forEach(function(s){
+    var isHealthy=s.status_type==='healthy';
+    var icon=isHealthy?'🌿':'⚠️';
+    var badgeClass=isHealthy?'healthy':'diseased';
+    var confText=s.highest_confidence?s.highest_confidence+'% Conf':'';
+    var trt=s.treatment||{};
+    var chem=trt.chemical_medicine||'None required';
+    var org=trt.organic_medicine||'Standard crop care';
+
+    listHtml+='<div class="uact-card" id="scan-row-'+s.id+'">'+
+      '<div class="uact-card-hd">'+
+        '<div>'+
+          '<div class="uact-diag '+badgeClass+'">'+icon+' '+escHtml(s.status_text)+'</div>'+
+          '<div style="font-size:11px;color:var(--dim);margin-top:2px;">📁 '+escHtml(s.filename)+' · '+s.detections_count+' lesion spot(s)</div>'+
+        '</div>'+
+        '<div style="display:flex;align-items:center;gap:8px;">'+
+          (confText?'<span class="uact-badge '+badgeClass+'">'+confText+'</span>':'')+
+          '<button class="uact-del-btn" title="Delete scan record" onclick="deleteUserScan('+s.id+')">🗑️</button>'+
+        '</div>'+
+      '</div>'+
+      '<div class="uact-details">'+
+        (chem!=='None required'?'<div class="uact-row"><span>Chemical Remedy:</span><span>'+escHtml(chem)+'</span></div>':'')+
+        '<div class="uact-row"><span>Organic Option:</span><span>'+escHtml(org)+'</span></div>'+
+        '<div class="uact-row"><span>Scanned At:</span><span style="font-family:JetBrains Mono,monospace;font-size:11px;color:var(--dim);">'+escHtml(s.timestamp)+'</span></div>'+
+      '</div>'+
+      '</div>';
+  });
+
+  listHtml+='</div>';
+  box.innerHTML=headerHtml+listHtml;
+}
+
+function deleteUserScan(scanId){
+  if(!confirm("Are you sure you want to delete this scan record?"))return;
+  fetch('/user/activity/'+scanId,{method:'DELETE',headers:{'Authorization':'Bearer '+authToken}})
+    .then(function(r){if(!r.ok)throw new Error("Failed to delete record");return r.json()})
+    .then(function(){
+      var el=document.getElementById('scan-row-'+scanId);
+      if(el){el.style.opacity='0';setTimeout(function(){loadUserActivity()},300)}
+    })
+    .catch(function(err){alert("Error deleting record: "+err.message)});
+}
+
+// === CHAT ===
+var chatOpen=false,chatMsgs=[];
+
+function toggleChat(){
+  chatOpen=!chatOpen;document.getElementById('chatPanel').classList.toggle('open',chatOpen);
+  if(chatOpen&&chatMsgs.length===0){
+    appendBotMsg("Hi! 🌿 I am LeafScout AI, your plant pathology and agronomy assistant. Ask me anything about crop diseases, dosages, organic treatments, or spray schedules!");
+  }
+}
+function appendBotMsg(text){chatMsgs.push({role:'bot',text:text});renderChat()}
+function renderChat(){
+  var list=document.getElementById('chatMessages');
+  list.innerHTML=chatMsgs.map(function(m){return'<div class="cmsg '+m.role+'"><div class="cbubble">'+escHtml(m.text).replace(/\\n/g,'<br>')+'</div></div>'}).join('');
+  list.scrollTop=list.scrollHeight;
+}
+function sendChat(){
+  var inp=document.getElementById('chatInput');
+  var text=inp.value.trim();if(!text)return;
+  chatMsgs.push({role:'user',text:text});inp.value='';renderChat();
+  var context=currentScanReport?currentScanReport.diseases.map(function(d){return d.class_name}).join(', '):'';
+  fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text,context:context})})
+    .then(function(r){return r.json()})
+    .then(function(d){appendBotMsg(d.reply||'No reply received.')})
+    .catch(function(){appendBotMsg('⚠️ Unable to reach the assistant server.')});
+}
+document.getElementById('chatInput').addEventListener('keydown',function(e){if(e.key==='Enter')sendChat()});
+
+// === PRESCRIPTION EXPORT ===
+function downloadPrescriptionTXT(){
+  if(!currentScanReport||!currentScanReport.diseases.length){alert("No active prescription available.");return}
+  var r=currentScanReport;
+  var user=localStorage.getItem('leafscout_username')||'Farmer / User';
+  var text="==========================================================\n"+
+    "       LEAFSCOUT AI - CROP HEALTH PRESCRIPTION\n"+
+    "==========================================================\n\n"+
+    "Farmer         : "+user+"\n"+
+    "Date & Time    : "+r.date.toLocaleString('en-IN')+"\n"+
+    "Leaf Sample    : "+r.filename+"\n"+
+    "Total Lesions  : "+r.totalSpots+" detected on leaf\n\n"+
+    "----------------------------------------------------------\n"+
+    "DISEASE DIAGNOSIS & PRESCRIPTION:\n"+
+    "----------------------------------------------------------\n\n";
+  r.diseases.forEach(function(d,i){
+    text+=(i+1)+". "+d.class_name.toUpperCase()+"\n"+
+      "   • Severity       : "+d.severity+"\n"+
+      "   • Chemical       : "+d.chemical_medicine+"\n"+
+      "   • Organic Alt    : "+d.organic_medicine+"\n"+
+      "   • Est. Cost      : "+d.price+"\n"+
+      "   • Tank Dosage    : "+d.tank_dose+"\n"+
+      "   • Drone Dosage   : "+d.drone_dose+"\n\n";
+  });
+  var blob=new Blob([text],{type:'text/plain;charset=utf-8'});
+  var url=URL.createObjectURL(blob);var a=document.createElement('a');a.href=url;a.download='LeafScout_Prescription.txt';document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+}
+
+function downloadPrescriptionPDF(){
+  if(!currentScanReport||!currentScanReport.diseases.length){alert("No prescription available.");return}
+  var r=currentScanReport,user=localStorage.getItem('leafscout_username')||'Farmer / User';
+  var win=window.open('','_blank');if(!win){alert("Please allow popups to print prescription.");return}
+  var cardsHtml=r.diseases.map(function(d){
+    var pct=(d.maxConfidence*100).toFixed(1);
+    var steps=d.steps.map(function(s,i){return'<li style="margin-bottom:6px;"><b>Step '+(i+1)+':</b> '+escHtml(s)+'</li>'}).join('');
+    return'<div style="border:1px solid #10B981;border-radius:8px;padding:16px;margin-bottom:16px;background:#F0FDF4;">'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #BBF7D0;padding-bottom:8px;margin-bottom:12px;">'+
+      '<h2 style="margin:0;color:#065F46;font-size:18px;">🌿 '+escHtml(d.class_name)+'</h2>'+
+      '<span style="background:#059669;color:#FFF;padding:4px 10px;border-radius:12px;font-weight:bold;font-size:12px;">'+pct+'% Confidence</span></div>'+
+      '<table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:12px;">'+
+      '<tr><td style="padding:6px;font-weight:bold;width:35%;">💊 Chemical Medicine:</td><td style="padding:6px;color:#065F46;font-weight:bold;">'+escHtml(d.chemical_medicine)+'</td></tr>'+
+      '<tr><td style="padding:6px;font-weight:bold;">🌱 Organic Alternative:</td><td style="padding:6px;color:#047857;">'+escHtml(d.organic_medicine)+'</td></tr>'+
+      '<tr><td style="padding:6px;font-weight:bold;">💰 Estimated Cost:</td><td style="padding:6px;">'+escHtml(d.price)+'</td></tr>'+
+      '<tr><td style="padding:6px;font-weight:bold;">💧 Tank / Sprayer Dosage:</td><td style="padding:6px;">'+escHtml(d.tank_dose)+'</td></tr>'+
+      '<tr><td style="padding:6px;font-weight:bold;">🚁 Drone Spray Dosage:</td><td style="padding:6px;">'+escHtml(d.drone_dose)+'</td></tr>'+
+      '</table><h4 style="margin:8px 0 6px;color:#065F46;">📋 Recommended Treatment Steps:</h4>'+
+      '<ol style="margin:0;padding-left:20px;font-size:13px;line-height:1.5;">'+steps+'</ol></div>';
+  }).join('');
+  var doc='<!DOCTYPE html><html><head><title>LeafScout Prescription</title>'+
+    '<style>body{font-family:Arial,sans-serif;padding:24px;color:#1F2937;max-width:800px;margin:0 auto}@media print{.noprint{display:none}}</style></head><body>'+
+    '<div class="noprint" style="margin-bottom:20px;padding:12px;background:#E5E7EB;border-radius:8px;display:flex;justify-content:space-between;">'+
+    '<span>Prescription ready. Click to print:</span>'+
+    '<button onclick="window.print()" style="background:#059669;color:#FFF;border:none;padding:8px 18px;border-radius:6px;font-weight:bold;cursor:pointer;">Print / Save as PDF</button></div>'+
+    '<div style="border-bottom:3px solid #059669;padding-bottom:12px;margin-bottom:18px;display:flex;justify-content:space-between;">'+
+    '<div><h1 style="margin:0;color:#059669;font-size:24px;">🌿 LeafScout AI Prescription</h1><p style="margin:3px 0 0;color:#6B7280;font-size:13px;">Crop Disease Detection &amp; Agronomy Platform</p></div>'+
+    '<div style="text-align:right;font-size:12px;color:#4B5563;"><div><b>Date:</b> '+r.date.toLocaleString('en-IN')+'</div><div><b>Farmer:</b> '+escHtml(user)+'</div></div></div>'+
+    cardsHtml+
+    '<sc'+'ript>setTimeout(function(){window.print()},500);<'+'/script></body></html>';
+  win.document.open();win.document.write(doc);win.document.close();
+}
+
+updateHeaderAuthUI();
+</script>
 </body>
 </html>

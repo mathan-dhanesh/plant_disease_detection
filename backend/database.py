@@ -11,7 +11,7 @@ def get_db() -> sqlite3.Connection:
 
 
 def init_db():
-    """Create tables if they don't exist."""
+    """Create tables if they don't exist and run migrations."""
     conn = get_db()
     cur = conn.cursor()
 
@@ -21,9 +21,17 @@ def init_db():
             id               INTEGER PRIMARY KEY AUTOINCREMENT,
             username         TEXT    UNIQUE NOT NULL,
             hashed_password  TEXT    NOT NULL,
+            role             TEXT    DEFAULT 'user',
             created_at       TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
     """)
+
+    # Check and add role column if migrating older db
+    cur.execute("PRAGMA table_info(users);")
+    cols = [col["name"] for col in cur.fetchall()]
+    if "role" not in cols:
+        cur.execute("ALTER TABLE users ADD COLUMN role TEXT DEFAULT 'user'")
+        conn.commit()
 
     # Predictions history table
     cur.execute("""
@@ -37,6 +45,17 @@ def init_db():
             FOREIGN KEY (user_id) REFERENCES users(id)
         )
     """)
+
+    # Seed default admin account if not already present
+    cur.execute("SELECT id FROM users WHERE username = 'admin'")
+    if not cur.fetchone():
+        # Precomputed bcrypt hash for 'admin123'
+        admin_hash = "$2b$12$NnOya8B0muLfSi2UVWT.1egivbXq9V5qJuKDCZFbQZb/agN4P9eWi"
+        cur.execute(
+            "INSERT INTO users (username, hashed_password, role) VALUES (?, ?, ?)",
+            ("admin", admin_hash, "admin")
+        )
+        print("🛡️ Default Admin account seeded: username 'admin', password 'admin123'")
 
     conn.commit()
     conn.close()
@@ -88,4 +107,3 @@ def show_db():
 
 if __name__ == "__main__":
     show_db()
-
