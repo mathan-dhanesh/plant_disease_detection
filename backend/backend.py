@@ -181,16 +181,39 @@ async def get_current_admin(token: str = Depends(oauth2_scheme)) -> dict:
 # ===========================
 from contextlib import asynccontextmanager
 
+os.environ.setdefault("YOLO_CONFIG_DIR", os.path.join("/tmp", "Ultralytics") if os.name != "nt" else os.path.join(BASE_DIR, ".ultralytics"))
+
 model      = None
 rice_model = None
+
+def download_model_if_missing(dest_path: str, url: str, label: str):
+    if os.path.exists(dest_path) or not url:
+        return
+    os.makedirs(os.path.dirname(dest_path), exist_ok=True)
+    print(f"Downloading {label} model from {url}...")
+    try:
+        with http_requests.get(url, stream=True, timeout=180) as r:
+            r.raise_for_status()
+            with open(dest_path, "wb") as f:
+                for chunk in r.iter_content(chunk_size=1024 * 1024):
+                    if chunk:
+                        f.write(chunk)
+        print(f"✅ Downloaded {label} model to {dest_path}")
+    except Exception as err:
+        print(f"❌ Failed to download {label} model: {err}")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     global model, rice_model
     init_db()
-    print("Loading main YOLO model...")
-    model = YOLO(MODEL_PATH)
-    print("✅ Main Model Loaded Successfully!")
+    download_model_if_missing(MODEL_PATH, os.environ.get("MODEL_URL", "").strip(), "main")
+    download_model_if_missing(RICE_MODEL_PATH, os.environ.get("RICE_MODEL_URL", "").strip(), "rice")
+    if os.path.exists(MODEL_PATH):
+        print("Loading main YOLO model...")
+        model = YOLO(MODEL_PATH)
+        print("✅ Main Model Loaded Successfully!")
+    else:
+        print(f"⚠️ Main model not found at {MODEL_PATH}. Upload best.pt or set MODEL_URL env var.")
     if os.path.exists(RICE_MODEL_PATH):
         print("Loading Rice YOLO model...")
         rice_model = YOLO(RICE_MODEL_PATH)
@@ -1449,10 +1472,26 @@ async def chat(req: ChatRequest):
 
 
 # ===========================
+# Health Check (Render)
+# ===========================
+@app.get("/health")
+def health_check():
+    load_env_file()
+    return {
+        "status": "ok",
+        "main_model_loaded": model is not None,
+        "rice_model_loaded": rice_model is not None,
+        "gemini_configured": bool(os.environ.get("GEMINI_API_KEY", "").strip())
+    }
+
+
+# ===========================
 # Get Class Names
 # ===========================
 @app.get("/classes")
 def get_classes():
+    if model is None:
+        raise HTTPException(status_code=503, detail="Main YOLO model not loaded.")
     return {"classes": list(model.names.values())}
 
 # ===========================
@@ -1470,6 +1509,8 @@ async def predict(
     file: UploadFile = File(...),
     current_user: Optional[str] = Depends(get_current_user)
 ):
+    if model is None:
+        raise HTTPException(status_code=503, detail="Main YOLO model is not loaded on the server.")
     if not file.content_type.startswith("image/"):
         raise HTTPException(status_code=400, detail="Uploaded file must be an image.")
 
@@ -1683,9 +1724,11 @@ async def predict_rice(
 # Run Server
 # ===========================
 if __name__ == "__main__":
+    port = int(os.environ.get("PORT", "8000"))
+    is_prod = bool(os.environ.get("RENDER") or os.environ.get("PRODUCTION"))
     uvicorn.run(
         "backend:app",
-        host="127.0.0.1",
-        port=8000,
-        reload=True
+        host="0.0.0.0" if is_prod else "127.0.0.1",
+        port=port,
+        reload=not is_prod
     )

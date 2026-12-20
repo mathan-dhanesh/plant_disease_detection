@@ -9,9 +9,11 @@ if BACKEND_DIR not in sys.path:
 
 if __name__ == "__main__":
     import uvicorn
+    port = int(os.environ.get("PORT", "8000"))
+    is_prod = bool(os.environ.get("RENDER") or os.environ.get("PRODUCTION"))
     uvicorn.run(
         "backend:app",
-        host="127.0.0.1",
-        port=8000,
-        reload=True
+        host="0.0.0.0" if is_prod else "127.0.0.1",
+        port=port,
+        reload=not is_prod
     )

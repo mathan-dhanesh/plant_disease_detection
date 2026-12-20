@@ -1,0 +1,14 @@
+.git
+.gitignore
+.env
+backend/.env
+**/__pycache__/
+**/*.pyc
+**/*.db
+scratch/
+frontend/
+*.ipynb
+README.md
+backend/dataset/
+.vscode/
+.idea/

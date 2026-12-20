@@ -9,8 +9,9 @@ venv/
 env/
 .env
 
-# Model weights (large files)
+# Model weights (large files — allow main deployed checkpoint)
 *.pt
+!backend/checkpoints/best.pt
 *.pth
 *.onnx
 *.weights

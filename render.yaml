@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: leafscout-ai
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PRODUCTION
+        value: "true"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: MODEL_URL
+        sync: false
+      - key: RICE_MODEL_URL
+        sync: false
