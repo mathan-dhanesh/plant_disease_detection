@@ -28,4 +28,4 @@ COPY backend ./backend
 
 EXPOSE 8000
 
-CMD ["sh", "-c", "uvicorn backend:app --host 0.0.0.0 --port ${PORT:-8000} --app-dir backend"]
+CMD ["sh", "-c", "gunicorn -w 1 -k uvicorn.workers.UvicornWorker backend:app --bind 0.0.0.0:${PORT:-8000} --chdir backend --timeout 120"]
